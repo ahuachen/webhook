@@ -1,0 +1,127 @@
+# Docker 环境配置
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024
+  tomcat:
+    max-threads: 200
+    min-spare-threads: 10
+    accept-count: 100
+    connection-timeout: 20000
+
+spring:
+  # 数据源配置
+  datasource:
+    url: jdbc:mysql://mysql:3306/webhook_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: webhook_user
+    password: mysql123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+    show-sql: false
+
+  # Redis 配置（可选）
+  redis:
+    host: redis
+    port: 6379
+    timeout: 3000
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  # 执行器配置
+  security:
+    user:
+      name: actuator
+      password: ${ACTUATOR_PASSWORD:actuator123}
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.example.webhook: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %5p ${PID:- } [%15.15t] %-40.40logger{39} : %m%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: /app/logs/webhook.log
+    max-size: 10MB
+    max-history: 30
+
+# 应用特定配置
+webhook:
+  # 异步调用配置
+  async:
+    enabled: true
+    core-pool-size: 5
+    max-pool-size: 20
+    queue-capacity: 100
+    thread-name-prefix: webhook-async-
+
+  # 调用执行配置
+  execution:
+    default-timeout: 30000
+    max-retry-count: 3
+    retry-interval: 5000
+    enable-logging: true
+    log-dir: /app/logs/calls
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+    enabled-by-default: true
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+    metrics:
+      enabled: true
+  info:
+    env:
+      enabled: true
+
+# 缓存配置（可选）
+cache:
+  type: redis
+  redis:
+    time-to-live: 600000
+    cache-null-values: false
+    key-prefix: webhook_

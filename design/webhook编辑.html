@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+        <title>Edit Webhook - Volcengine Console</title>
+        <link href="https://fonts.googleapis.com" rel="preconnect" />
+        <link
+            crossorigin=""
+            href="https://fonts.gstatic.com"
+            rel="preconnect"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <script id="tailwind-config">
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            primary: "#1664ff",
+                            "primary-hover": "#4080ff",
+                            "bg-page": "#f2f3f5",
+                            "bg-surface": "#ffffff",
+                            "bg-fill": "#f7f8fa",
+                            "border-color": "#e5e6eb",
+                            "text-title": "#1d2129",
+                            "text-body": "#4e5969",
+                            "text-sub": "#86909c",
+                        },
+                        fontFamily: {
+                            display: ["Inter", "sans-serif"],
+                            mono: [
+                                "ui-monospace",
+                                "SFMono-Regular",
+                                "Menlo",
+                                "Monaco",
+                                "Consolas",
+                                "Liberation Mono",
+                                "Courier New",
+                                "monospace",
+                            ],
+                        },
+                        boxShadow: {
+                            card: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+                        },
+                    },
+                },
+            };
+        </script>
+        <style>
+            body {
+                font-family: "Inter", sans-serif;
+            }
+            ::-webkit-scrollbar {
+                width: 8px;
+                height: 8px;
+            }
+            ::-webkit-scrollbar-track {
+                background: #f2f3f5;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #c9cdd4;
+                border-radius: 4px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: #86909c;
+            }
+            .section-nav-item.active {
+                background-color: #e8f3ff;
+                color: #1664ff;
+                border-right: 2px solid #1664ff;
+            }
+            .section-nav-item.active .nav-icon {
+                background-color: #1664ff;
+                color: white;
+            }
+            .nav-icon {
+                background-color: #e5e6eb;
+                color: #4e5969;
+            }
+            input[type="number"]::-webkit-inner-spin-button,
+            input[type="number"]::-webkit-outer-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            .form-input,
+            .form-select,
+            .form-textarea {
+                border-color: #e5e6eb;
+                font-size: 0.875rem;
+                color: #1d2129;
+            }
+            .form-input:focus,
+            .form-select:focus,
+            .form-textarea:focus {
+                border-color: #1664ff;
+                box-shadow: 0 0 0 1px #1664ff;
+            }
+            .form-checkbox,
+            .form-radio {
+                color: #1664ff;
+                border-color: #c9cdd4;
+            }
+        </style>
+    </head>
+    <body
+        class="bg-bg-page text-text-title overflow-x-hidden min-h-screen flex flex-col"
+    >
+        <div class="flex flex-1 overflow-hidden">
+            <main
+                class="flex-1 overflow-y-auto p-6 lg:p-10 scroll-smooth bg-bg-page"
+            >
+                <div class="max-w-4xl mx-auto flex flex-col gap-6 pb-20">
+                    <section class="scroll-mt-24" id="basic-config">
+                        <div
+                            class="flex items-center gap-2 mb-4 group cursor-pointer"
+                        >
+                            <span
+                                class="material-symbols-outlined text-text-sub group-hover:text-text-title transition-colors"
+                                >expand_more</span
+                            >
+                            <h2 class="text-lg font-bold text-text-title">
+                                基础配置
+                            </h2>
+                        </div>
+                        <div
+                            class="bg-bg-surface border border-border-color rounded-lg p-6 flex flex-col gap-6 shadow-card"
+                        >
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                >
+                                    <span class="text-red-500 mr-1">*</span
+                                    >Webhook名称
+                                </label>
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    placeholder="请输入Webhook名称"
+                                    type="text"
+                                    value="billing-alert-prod"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >Webhook类型</label
+                                >
+                                <div class="relative w-full md:w-2/3">
+                                    <select
+                                        class="form-select w-full rounded bg-white"
+                                    >
+                                        <option>通用 Webhook</option>
+                                        <option>自定义 Webhook</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <!--
+                    <section class="scroll-mt-24" id="external-template">
+                        <div class="flex items-center justify-between mb-4">
+                            <div
+                                class="flex items-center gap-2 group cursor-pointer"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-text-sub group-hover:text-text-title transition-colors"
+                                    >expand_more</span
+                                >
+                                <h2 class="text-lg font-bold text-text-title">
+                                    外接模板配置
+                                </h2>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-text-sub">启用</span>
+                                <button
+                                    aria-checked="false"
+                                    class="bg-gray-200 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                                    role="switch"
+                                    type="button"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        class="translate-x-0 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
+                                    ></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div
+                            class="bg-bg-surface border border-border-color rounded-lg p-6 flex flex-col gap-6 shadow-card"
+                        >
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >请求地址</label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    placeholder="请输入请求地址"
+                                    type="text"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >鉴权方式</label
+                                >
+                                <select
+                                    class="form-select w-full md:w-2/3 rounded bg-white"
+                                >
+                                    <option>请设置鉴权方式</option>
+                                    <option>Basic Auth</option>
+                                    <option>Bearer Token</option>
+                                </select>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >请求方法</label
+                                >
+                                <select
+                                    class="form-select w-full md:w-2/3 rounded bg-white"
+                                >
+                                    <option>POST</option>
+                                    <option>GET</option>
+                                </select>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >Content-type</label
+                                >
+                                <select
+                                    class="form-select w-full md:w-2/3 rounded bg-white"
+                                >
+                                    <option>application/json</option>
+                                    <option>multipart/form-data</option>
+                                </select>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-start gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right pt-2"
+                                    >body配置
+                                    <span
+                                        class="material-symbols-outlined text-[14px] align-middle text-text-sub"
+                                        >help</span
+                                    ></label
+                                >
+                                <div class="w-full flex flex-col gap-2">
+                                    <div
+                                        class="w-full bg-white border border-border-color rounded min-h-[150px] p-2 font-mono text-sm text-text-body relative"
+                                    >
+                                        <div
+                                            class="absolute left-0 top-0 bottom-0 w-8 bg-gray-50 border-r border-border-color text-center pt-2 text-xs text-text-sub select-none"
+                                        >
+                                            1
+                                        </div>
+                                        <textarea
+                                            class="w-full h-full bg-transparent border-none focus:ring-0 pl-10 resize-none"
+                                            placeholder="// Input JSON body here"
+                                        ></textarea>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button
+                                            class="px-3 py-1.5 bg-white border border-border-color rounded text-xs text-text-body hover:text-primary hover:border-primary transition-colors"
+                                        >
+                                            解析
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >header配置</label
+                                >
+                                <button
+                                    class="w-fit px-4 py-2 bg-white hover:bg-gray-50 border border-border-color rounded text-sm text-text-body hover:text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >add</span
+                                    >
+                                    header参数
+                                </button>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >query配置</label
+                                >
+                                <button
+                                    class="w-fit px-4 py-2 bg-white hover:bg-gray-50 border border-border-color rounded text-sm text-text-body hover:text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >add</span
+                                    >
+                                    query参数
+                                </button>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >自定义请求处理脚本</label
+                                >
+                                <label
+                                    class="flex items-center gap-2 cursor-pointer"
+                                >
+                                    <input
+                                        class="form-checkbox rounded border-border-color text-primary focus:ring-primary"
+                                        type="checkbox"
+                                    />
+                                    <span class="text-sm text-text-body"
+                                        >启动自定义请求处理脚本</span
+                                    >
+                                </label>
+                            </div>
+                            <div
+                                class="border-t border-border-color my-2"
+                            ></div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >模板数据源jsonpath</label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    placeholder="请输入模板数据源jsonpath"
+                                    type="text"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >模板数量的jsonpath</label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    placeholder="请输入模板数量的jsonpath"
+                                    type="text"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >模板内容的相对路径</label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    placeholder="请输入模板内容的相对路径"
+                                    type="text"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >点位字符串匹配表达式</label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    placeholder="请输入点位字符串匹配表达式"
+                                    type="text"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >列表展示配置</label
+                                >
+                                <button
+                                    class="w-fit px-4 py-2 bg-white hover:bg-gray-50 border border-border-color rounded text-sm text-text-body hover:text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >add</span
+                                    >
+                                    添加配置
+                                </button>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >模板内容字段字典</label
+                                >
+                                <button
+                                    class="w-fit px-4 py-2 bg-white hover:bg-gray-50 border border-border-color rounded text-sm text-text-body hover:text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >add</span
+                                    >
+                                    添加配置
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                     -->
+                    <section class="scroll-mt-24" id="webhook-req-res">
+                        <div
+                            class="flex items-center gap-2 mb-4 group cursor-pointer"
+                        >
+                            <span
+                                class="material-symbols-outlined text-text-sub group-hover:text-text-title transition-colors"
+                                >expand_more</span
+                            >
+                            <h2 class="text-lg font-bold text-text-title">
+                                Webhook 请求响应配置
+                            </h2>
+                        </div>
+                        <div
+                            class="bg-bg-surface border border-border-color rounded-lg p-6 flex flex-col gap-6 shadow-card"
+                        >
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >接入方式</label
+                                >
+                                <label
+                                    class="flex items-center gap-2 cursor-pointer"
+                                >
+                                    <input
+                                        checked=""
+                                        class="form-radio text-primary focus:ring-primary"
+                                        name="access_method"
+                                        type="radio"
+                                    />
+                                    <span class="text-sm text-text-title"
+                                        >http接口</span
+                                    >
+                                </label>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >请求地址</label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    placeholder="请输入请求地址"
+                                    type="text"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >鉴权方式</label
+                                >
+                                <select
+                                    class="form-select w-full md:w-2/3 rounded bg-white"
+                                >
+                                    <option>无</option>
+                                    <option>秘钥鉴权</option>
+                                    <option>Basic-auth鉴权</option>
+                                    <option>Oauth2.0鉴权</option>
+                                </select>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >QPS上限
+                                    <span
+                                        class="material-symbols-outlined text-[14px] align-middle text-text-sub"
+                                        >help</span
+                                    ></label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    placeholder="不填则默认上限为800"
+                                    type="number"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >发送目标ID</label
+                                >
+                                <select
+                                    class="form-select w-full md:w-2/3 rounded bg-white"
+                                >
+                                    <option>请选择发送目标</option>
+                                </select>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >接口发送方式</label
+                                >
+                                <div class="flex items-center gap-6">
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="sending_method"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >单次发送</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="sending_method"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >批量发送</span
+                                        >
+                                    </label>
+                                </div>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >请求方法</label
+                                >
+                                <select
+                                    class="form-select w-full md:w-2/3 rounded bg-white"
+                                >
+                                    <option>POST</option>
+                                </select>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >Content-type</label
+                                >
+                                <select
+                                    class="form-select w-full md:w-2/3 rounded bg-white"
+                                >
+                                    <option>multipart/form-data</option>
+                                    <option>application/json</option>
+                                </select>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >body配置</label
+                                >
+                                <button
+                                    class="w-fit px-4 py-2 bg-white hover:bg-gray-50 border border-border-color rounded text-sm text-text-body hover:text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >add</span
+                                    >
+                                    body配置
+                                </button>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >header配置</label
+                                >
+                                <button
+                                    class="w-fit px-4 py-2 bg-white hover:bg-gray-50 border border-border-color rounded text-sm text-text-body hover:text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >add</span
+                                    >
+                                    header参数
+                                </button>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >query配置</label
+                                >
+                                <button
+                                    class="w-fit px-4 py-2 bg-white hover:bg-gray-50 border border-border-color rounded text-sm text-text-body hover:text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >add</span
+                                    >
+                                    query参数
+                                </button>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >自定义请求处理脚本</label
+                                >
+                                <label
+                                    class="flex items-center gap-2 cursor-pointer"
+                                >
+                                    <input
+                                        class="form-checkbox rounded border-border-color text-primary focus:ring-primary"
+                                        type="checkbox"
+                                    />
+                                    <span class="text-sm text-text-body"
+                                        >启动自定义请求处理脚本</span
+                                    >
+                                </label>
+                            </div>
+
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >成功响应配置</label
+                                >
+                                <button
+                                    class="w-fit px-4 py-2 bg-white hover:bg-gray-50 border border-border-color rounded text-sm text-text-body hover:text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >add</span
+                                    >
+                                    成功响应配置
+                                </button>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >失败响应配置</label
+                                >
+                                <button
+                                    class="w-fit px-4 py-2 bg-white hover:bg-gray-50 border border-border-color rounded text-sm text-text-body hover:text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >add</span
+                                    >
+                                    失败响应配置
+                                </button>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >自定义响应处理脚本</label
+                                >
+                                <label
+                                    class="flex items-center gap-2 cursor-pointer"
+                                >
+                                    <input
+                                        class="form-checkbox rounded border-border-color text-primary focus:ring-primary"
+                                        type="checkbox"
+                                    />
+                                    <span class="text-sm text-text-body"
+                                        >启用自定义响应处理脚本</span
+                                    >
+                                </label>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4 border-t border-border-color pt-6 mt-2"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >未响应重发
+                                    <span
+                                        class="material-symbols-outlined text-[14px] align-middle text-text-sub"
+                                        >help</span
+                                    ></label
+                                >
+                                <div class="flex items-center gap-6">
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="resend"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >是</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="resend"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >否</span
+                                        >
+                                    </label>
+                                </div>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >最大重试次数</label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    type="number"
+                                    value="3"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >超时重试时间(ms)
+                                    <span
+                                        class="material-symbols-outlined text-[14px] align-middle text-text-sub"
+                                        >help</span
+                                    ></label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white"
+                                    type="number"
+                                    value="3000"
+                                />
+                            </div>
+                        </div>
+                    </section>
+                    <section class="scroll-mt-24" id="receipt-config">
+                        <div class="flex items-center justify-between mb-4">
+                            <div
+                                class="flex items-center gap-2 group cursor-pointer"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-text-sub group-hover:text-text-title transition-colors"
+                                    >expand_more</span
+                                >
+                                <h2 class="text-lg font-bold text-text-title">
+                                    回执配置
+                                </h2>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-text-sub">启用</span>
+                                <button
+                                    aria-checked="true"
+                                    class="bg-primary relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                                    role="switch"
+                                    type="button"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        class="translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
+                                    ></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div
+                            class="bg-bg-surface border border-border-color rounded-lg p-6 flex flex-col gap-6 shadow-card"
+                        >
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >是否使用标准webhook回执上报</label
+                                >
+                                <div class="flex items-center gap-6">
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="sms_receipt"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >是</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="sms_receipt"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >否</span
+                                        >
+                                    </label>
+                                </div>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                >
+                                    <span class="text-red-500 mr-1">*</span
+                                    >回执类型
+                                </label>
+                                <div class="flex items-center gap-6">
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >明细类型</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >统计类型</span
+                                        >
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div
+                                class="border border-border-color rounded-lg overflow-hidden mt-2"
+                            >
+                                <button
+                                    class="w-full bg-bg-fill px-4 py-3 border-b border-border-color flex items-center justify-between hover:bg-gray-100 transition-colors"
+                                    type="button"
+                                >
+                                    <span
+                                        class="text-sm font-medium text-text-title"
+                                        >成功到达配置</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-text-sub text-sm transform transition-transform"
+                                        >expand_less</span
+                                    >
+                                </button>
+                                <div class="flex items-center gap-6">
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >该回执对应数据分析的「送达量」指标</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >其他自定义回执配置</span
+                                        >
+                                    </label>
+                                </div>
+                                <span class="text-sm text-text-title"
+                                    >Jsonpath</span
+                                >
+
+                                <div
+                                    class="p-4 bg-gray-50/50 flex flex-col gap-4"
+                                >
+                                    <div
+                                        class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr_40px] gap-2 items-center"
+                                    >
+                                        <input
+                                            class="form-input rounded bg-white w-full placeholder:text-gray-400"
+                                            placeholder="$.code"
+                                            type="text"
+                                        />
+                                        <select
+                                            class="form-select rounded bg-white w-full"
+                                        >
+                                            <option>=</option>
+                                            <option>!=</option>
+                                        </select>
+                                        <input
+                                            class="form-input rounded bg-white w-full placeholder:text-gray-400"
+                                            placeholder="value"
+                                            type="text"
+                                            value="0"
+                                        />
+                                        <button
+                                            class="flex justify-center text-text-sub hover:text-red-500 transition-colors"
+                                            type="button"
+                                        >
+                                            <span
+                                                class="material-symbols-outlined text-lg"
+                                                >delete</span
+                                            >
+                                        </button>
+                                    </div>
+                                </div>
+                                <span class="text-sm text-text-title"
+                                    >Message</span
+                                >
+
+                                <div
+                                    class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr_40px] gap-2 items-center"
+                                >
+                                    <input
+                                        class="form-input rounded bg-white w-full placeholder:text-gray-400"
+                                        placeholder="此字段作为数据分析指标，示例：外呼量、已读量"
+                                        type="text"
+                                    />
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-3 mt-2">
+                                <button
+                                    class="flex items-center gap-1 text-primary text-sm hover:text-primary-hover w-fit transition-colors"
+                                    type="button"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-lg"
+                                        >add</span
+                                    >
+                                    添加成功到达配置
+                                </button>
+                            </div>
+                            <div
+                                class="border border-border-color rounded-lg overflow-hidden mt-2"
+                            >
+                                <button
+                                    class="w-full bg-bg-fill px-4 py-3 border-b border-border-color flex items-center justify-between hover:bg-gray-100 transition-colors"
+                                    type="button"
+                                >
+                                    <span
+                                        class="text-sm font-medium text-text-title"
+                                        >失败到达配置</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-text-sub text-sm transform transition-transform"
+                                        >expand_less</span
+                                    >
+                                </button>
+                                <div
+                                    class="p-4 bg-gray-50/50 flex flex-col gap-4"
+                                >
+                                    <span class="text-sm text-text-title"
+                                        >jsonpath</span
+                                    >
+
+                                    <div
+                                        class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr_1fr_40px] gap-2 items-center"
+                                    >
+                                        <input
+                                            class="form-input rounded bg-white w-full placeholder:text-gray-400"
+                                            placeholder="jsonpath"
+                                            type="text"
+                                        />
+                                        <select
+                                            class="form-select rounded bg-white w-full"
+                                        >
+                                            <option>=</option>
+                                            <option>!=</option>
+                                        </select>
+                                        <input
+                                            class="form-input rounded bg-white w-full placeholder:text-gray-400"
+                                            placeholder="value"
+                                            type="text"
+                                        />
+                                        <button
+                                            class="flex justify-center text-text-sub hover:text-red-500 transition-colors"
+                                            type="button"
+                                        >
+                                            <span
+                                                class="material-symbols-outlined text-lg"
+                                                >delete</span
+                                            >
+                                        </button>
+                                    </div>
+                                    <span class="text-sm text-text-title"
+                                        >Message</span
+                                    >
+
+                                    <div
+                                        class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr_40px] gap-2 items-center"
+                                    >
+                                        <input
+                                            class="form-input rounded bg-white w-full placeholder:text-gray-400"
+                                            placeholder="送达失败"
+                                            type="text"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <button
+                                    class="flex items-center gap-1 text-primary text-sm hover:text-primary-hover w-fit transition-colors"
+                                    type="button"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-lg"
+                                        >add</span
+                                    >
+                                    添加失败到达配置
+                                </button>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >是否批量</label
+                                >
+                                <div class="flex items-center gap-6">
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="is_batch"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >是</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="is_batch"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >否</span
+                                        >
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >明细数组的jsonPath</label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white placeholder:text-gray-400"
+                                    placeholder="例如: $.data.msg_id"
+                                    type="text"
+                                />
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    >消息ID在回执中的jsonPath</label
+                                >
+                                <input
+                                    class="form-input w-full md:w-2/3 rounded bg-white placeholder:text-gray-400"
+                                    placeholder="例如: $.data.msg_id"
+                                    type="text"
+                                />
+                            </div>
+
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                >
+                                    <span class="text-red-500 mr-1">*</span
+                                    >消息上行方式
+                                </label>
+                                <div class="flex items-center gap-6">
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_forword"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >自定义回执</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_forword"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >主动轮询</span
+                                        >
+                                    </label>
+                                </div>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                >
+                                    <span class="text-red-500 mr-1">*</span
+                                    >回执方式
+                                </label>
+                                <div class="flex items-center gap-6">
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >Http接口</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >消息队列</span
+                                        >
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                >
+                                    <span class="text-red-500 mr-1">*</span
+                                    >批量回执方式
+                                </label>
+                                <div class="flex items-center gap-6">
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >基于消息ID</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >定时触发轮询</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >基于批次ID轮询</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >基于任务ID</span
+                                        >
+                                    </label>
+                                    <label
+                                        class="flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <input
+                                            class="form-radio text-primary focus:ring-primary"
+                                            name="receipt_type"
+                                            type="radio"
+                                        />
+                                        <span class="text-sm text-text-title"
+                                            >基于webhook请求</span
+                                        >
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >消息处理和通道判定脚本</label
+                                >
+                                <label
+                                    class="flex items-center gap-2 cursor-pointer"
+                                >
+                                    <input
+                                        class="form-checkbox rounded border-border-color text-primary focus:ring-primary"
+                                        type="checkbox"
+                                    />
+                                    <span class="text-sm text-text-body"
+                                        >启用消息处理和通道判定脚本</span
+                                    >
+                                </label>
+                            </div>
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-[160px_1fr] items-center gap-4"
+                            >
+                                <label
+                                    class="text-sm text-text-body text-right md:text-right"
+                                    ><span class="text-red-500 mr-1">*</span
+                                    >通道响应生成脚本</label
+                                >
+                                <label
+                                    class="flex items-center gap-2 cursor-pointer"
+                                >
+                                    <input
+                                        class="form-checkbox rounded border-border-color text-primary focus:ring-primary"
+                                        type="checkbox"
+                                    />
+                                    <span class="text-sm text-text-body"
+                                        >启用通道响应生成脚本</span
+                                    >
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                    <div
+                        class="flex justify-end gap-3 pt-6 border-t border-border-color"
+                    >
+                        <button
+                            class="px-5 py-2 rounded-lg border border-primary text-primary text-sm font-medium hover:bg-blue-50 transition-colors"
+                        >
+                            配合测试
+                        </button>
+                        <button
+                            class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-medium shadow-sm hover:bg-primary-hover transition-colors"
+                        >
+                            保存并提交
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

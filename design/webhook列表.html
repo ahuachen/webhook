@@ -1,0 +1,1044 @@
+<!doctype html>
+<html class="" lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+        <title>Webhook List</title>
+        <link href="https://fonts.googleapis.com" rel="preconnect" />
+        <link
+            crossorigin=""
+            href="https://fonts.gstatic.com"
+            rel="preconnect"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <script id="tailwind-config">
+            tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            primary: "#1664ff",
+                            "primary-hover": "#0e52d6",
+                            "background-light": "#f4f5f7",
+                            "background-dark": "#101922",
+                            "surface-dark": "#192633",
+                            "surface-light": "#ffffff",
+                            "text-secondary": "#86909c",
+                        },
+                        fontFamily: {
+                            display: ["Inter", "sans-serif"],
+                            mono: [
+                                "ui-monospace",
+                                "SFMono-Regular",
+                                "Menlo",
+                                "Monaco",
+                                "Consolas",
+                                "Liberation Mono",
+                                "Courier New",
+                                "monospace",
+                            ],
+                        },
+                        borderRadius: {
+                            DEFAULT: "0.25rem",
+                            lg: "0.5rem",
+                            xl: "0.75rem",
+                            full: "9999px",
+                        },
+                    },
+                },
+            };
+        </script>
+        <style type="text/tailwindcss">
+            .no-scrollbar::-webkit-scrollbar {
+                display: none;
+            }
+            .no-scrollbar {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+        </style>
+    </head>
+    <body
+        class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display transition-colors duration-200 min-h-screen flex flex-col"
+    >
+        <div class="layout-container flex h-full grow flex-col">
+            <div class="flex flex-1 justify-center py-6 px-4 md:px-8 lg:px-10">
+                <div
+                    class="layout-content-container flex flex-col w-full max-w-[1600px] flex-1 gap-6"
+                >
+                    <nav
+                        class="flex items-center gap-2 text-sm font-medium mb-2"
+                    >
+                        <span
+                            class="text-slate-500 hover:text-primary dark:text-slate-400 cursor-pointer"
+                            >Home</span
+                        >
+                        <span
+                            class="text-slate-400 material-symbols-outlined text-[16px]"
+                            >chevron_right</span
+                        >
+                        <span
+                            class="text-slate-500 hover:text-primary dark:text-slate-400 cursor-pointer"
+                            >Project Settings</span
+                        >
+                        <span
+                            class="text-slate-400 material-symbols-outlined text-[16px]"
+                            >chevron_right</span
+                        >
+                        <span class="text-slate-900 dark:text-white"
+                            >Webhook List</span
+                        >
+                    </nav>
+                    <div
+                        class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-light dark:bg-surface-dark p-4 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800"
+                    >
+                        <div class="flex items-center gap-2 w-full md:w-auto">
+                            <div
+                                class="flex items-center bg-slate-50 dark:bg-[#111a22] border border-slate-200 dark:border-slate-700 rounded hover:border-primary transition-colors focus-within:ring-1 focus-within:ring-primary focus-within:border-primary px-3 py-1.5 w-full md:w-[320px]"
+                            >
+                                <label
+                                    class="text-sm text-slate-500 dark:text-slate-400 whitespace-nowrap mr-2"
+                                    >通道名称:</label
+                                >
+                                <input
+                                    class="bg-transparent border-none text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:ring-0 w-full p-0"
+                                    placeholder="请输入"
+                                    type="text"
+                                />
+                                <span
+                                    class="material-symbols-outlined text-slate-400 text-[18px]"
+                                    >search</span
+                                >
+                            </div>
+                        </div>
+                        <div
+                            class="flex items-center gap-3 w-full md:w-auto justify-end"
+                        >
+                            <button
+                                class="inline-flex items-center justify-center px-4 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded transition-colors shadow-sm"
+                            >
+                                配置导入
+                            </button>
+                            <button
+                                class="inline-flex items-center justify-center px-4 py-1.5 text-sm font-medium text-white bg-primary hover:bg-primary-hover border border-transparent rounded shadow-sm transition-colors gap-1"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-[18px]"
+                                    >add</span
+                                >
+                                新增webhook
+                            </button>
+                        </div>
+                    </div>
+                    <div
+                        class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
+                    >
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col hover:shadow-md transition-shadow"
+                        >
+                            <div
+                                class="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-slate-800"
+                            >
+                                <h3
+                                    class="text-base font-bold text-slate-900 dark:text-white"
+                                >
+                                    企微群发客户
+                                </h3>
+                                <div class="flex items-center gap-3">
+                                    <label
+                                        class="relative inline-flex items-center cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="sr-only peer"
+                                            type="checkbox"
+                                            value=""
+                                        />
+                                        <div
+                                            class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-primary"
+                                        ></div>
+                                    </label>
+                                    <button
+                                        class="text-slate-400 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700"
+                                    >
+                                        <span
+                                            class="material-symbols-outlined text-[20px]"
+                                            >delete</span
+                                        >
+                                    </button>
+                                </div>
+                            </div>
+                            <div
+                                class="p-5 flex flex-col gap-3 text-xs flex-grow"
+                            >
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 font-mono"
+                                        >51</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >消息接收地址</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 text-right truncate max-w-[180px]"
+                                        title="http://ve-gmp-clientdemo.gmp:6000/webhook"
+                                        >http://ve-gmp-clientdemo.gmp:6...</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >鉴权ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >无</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >接入方式</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >自定义接口接入</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >创建人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >cdp_demo</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >cdp_demo</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新时间</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >2024-12-31 15:01:00</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >主体</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >用户</span
+                                    >
+                                </div>
+                            </div>
+                            <div
+                                class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center gap-4 text-xs flex-wrap rounded-b-lg"
+                            >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >测试发送</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >查看</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >更新配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >频控配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >黑白名单</a
+                                >
+                            </div>
+                        </div>
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col hover:shadow-md transition-shadow"
+                        >
+                            <div
+                                class="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-slate-800"
+                            >
+                                <h3
+                                    class="text-base font-bold text-slate-900 dark:text-white"
+                                >
+                                    Push 消息
+                                </h3>
+                                <div class="flex items-center gap-3">
+                                    <label
+                                        class="relative inline-flex items-center cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="sr-only peer"
+                                            type="checkbox"
+                                            value=""
+                                        />
+                                        <div
+                                            class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-primary"
+                                        ></div>
+                                    </label>
+                                    <button
+                                        class="text-slate-400 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700"
+                                    >
+                                        <span
+                                            class="material-symbols-outlined text-[20px]"
+                                            >delete</span
+                                        >
+                                    </button>
+                                </div>
+                            </div>
+                            <div
+                                class="p-5 flex flex-col gap-3 text-xs flex-grow"
+                            >
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 font-mono"
+                                        >46</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >消息接收地址</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 text-right truncate max-w-[180px]"
+                                        title="https://api.myservice.com/push"
+                                        >https://api.myservice.com/p...</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >鉴权ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >无</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >接入方式</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >自定义接口接入</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >创建人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >cdp_demo</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >cdp_demo</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新时间</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >2024-06-06 14:05:42</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >主体</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >用户</span
+                                    >
+                                </div>
+                            </div>
+                            <div
+                                class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center gap-4 text-xs flex-wrap rounded-b-lg"
+                            >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >测试发送</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >查看</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >更新配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >频控配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >黑白名单</a
+                                >
+                            </div>
+                        </div>
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col hover:shadow-md transition-shadow"
+                        >
+                            <div
+                                class="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-slate-800"
+                            >
+                                <h3
+                                    class="text-base font-bold text-slate-900 dark:text-white"
+                                >
+                                    站内信
+                                </h3>
+                                <div class="flex items-center gap-3">
+                                    <label
+                                        class="relative inline-flex items-center cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="sr-only peer"
+                                            type="checkbox"
+                                            value=""
+                                        />
+                                        <div
+                                            class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-primary"
+                                        ></div>
+                                    </label>
+                                    <button
+                                        class="text-slate-400 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700"
+                                    >
+                                        <span
+                                            class="material-symbols-outlined text-[20px]"
+                                            >delete</span
+                                        >
+                                    </button>
+                                </div>
+                            </div>
+                            <div
+                                class="p-5 flex flex-col gap-3 text-xs flex-grow"
+                            >
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 font-mono"
+                                        >42</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >消息接收地址</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 text-right truncate max-w-[180px]"
+                                        >http://127.0.0.1/test</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >鉴权ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >无</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >接入方式</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >自定义接口接入</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >创建人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 truncate max-w-[120px]"
+                                        >gmp_consumer_user</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 truncate max-w-[120px]"
+                                        >gmp_consumer_user</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新时间</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >2024-06-06 14:05:49</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >主体</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >商品</span
+                                    >
+                                </div>
+                            </div>
+                            <div
+                                class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center gap-4 text-xs flex-wrap rounded-b-lg"
+                            >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >测试发送</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >查看</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >更新配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >频控配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >黑白名单</a
+                                >
+                            </div>
+                        </div>
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col hover:shadow-md transition-shadow"
+                        >
+                            <div
+                                class="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-slate-800"
+                            >
+                                <h3
+                                    class="text-base font-bold text-slate-900 dark:text-white"
+                                >
+                                    用户促活
+                                </h3>
+                                <div class="flex items-center gap-3">
+                                    <label
+                                        class="relative inline-flex items-center cursor-pointer"
+                                    >
+                                        <input
+                                            class="sr-only peer"
+                                            type="checkbox"
+                                            value=""
+                                        />
+                                        <div
+                                            class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-primary"
+                                        ></div>
+                                    </label>
+                                    <button
+                                        class="text-slate-400 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700"
+                                    >
+                                        <span
+                                            class="material-symbols-outlined text-[20px]"
+                                            >delete</span
+                                        >
+                                    </button>
+                                </div>
+                            </div>
+                            <div
+                                class="p-5 flex flex-col gap-3 text-xs flex-grow"
+                            >
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 font-mono"
+                                        >39</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >消息接收地址</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 text-right truncate max-w-[180px]"
+                                        >www.volcengine.com</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >鉴权ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >无</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >接入方式</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >自定义接口接入</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >创建人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 truncate max-w-[120px]"
+                                        >shizhanyun@210014...</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >cdp_demo</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新时间</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >2024-06-06 14:05:52</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >主体</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >商品</span
+                                    >
+                                </div>
+                            </div>
+                            <div
+                                class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center gap-4 text-xs flex-wrap rounded-b-lg"
+                            >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >测试发送</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >查看</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >更新配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >频控配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >黑白名单</a
+                                >
+                            </div>
+                        </div>
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col hover:shadow-md transition-shadow"
+                        >
+                            <div
+                                class="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-slate-800"
+                            >
+                                <h3
+                                    class="text-base font-bold text-slate-900 dark:text-white"
+                                >
+                                    外呼中心 (Outbound)
+                                </h3>
+                                <div class="flex items-center gap-3">
+                                    <label
+                                        class="relative inline-flex items-center cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="sr-only peer"
+                                            type="checkbox"
+                                            value=""
+                                        />
+                                        <div
+                                            class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-primary"
+                                        ></div>
+                                    </label>
+                                    <button
+                                        class="text-slate-400 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700"
+                                    >
+                                        <span
+                                            class="material-symbols-outlined text-[20px]"
+                                            >delete</span
+                                        >
+                                    </button>
+                                </div>
+                            </div>
+                            <div
+                                class="p-5 flex flex-col gap-3 text-xs flex-grow"
+                            >
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 font-mono"
+                                        >26</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >消息接收地址</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 text-right truncate max-w-[180px]"
+                                        >https://gmp.bytedanceapi...</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >鉴权ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >无</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >接入方式</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >自定义接口接入</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >创建人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >cdp_demo</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >cdp_demo</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新时间</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >2023-10-26 12:27:49</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >主体</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >用户</span
+                                    >
+                                </div>
+                            </div>
+                            <div
+                                class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center gap-4 text-xs flex-wrap rounded-b-lg"
+                            >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >测试发送</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >查看</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >更新配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >频控配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >黑白名单</a
+                                >
+                            </div>
+                        </div>
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col hover:shadow-md transition-shadow"
+                        >
+                            <div
+                                class="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-slate-800"
+                            >
+                                <h3
+                                    class="text-base font-bold text-slate-900 dark:text-white"
+                                >
+                                    邮件 (EDM)
+                                </h3>
+                                <div class="flex items-center gap-3">
+                                    <label
+                                        class="relative inline-flex items-center cursor-pointer"
+                                    >
+                                        <input
+                                            checked=""
+                                            class="sr-only peer"
+                                            type="checkbox"
+                                            value=""
+                                        />
+                                        <div
+                                            class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-primary"
+                                        ></div>
+                                    </label>
+                                    <button
+                                        class="text-slate-400 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700"
+                                    >
+                                        <span
+                                            class="material-symbols-outlined text-[20px]"
+                                            >delete</span
+                                        >
+                                    </button>
+                                </div>
+                            </div>
+                            <div
+                                class="p-5 flex flex-col gap-3 text-xs flex-grow"
+                            >
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 font-mono"
+                                        >25</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >消息接收地址</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300 text-right truncate max-w-[180px]"
+                                        >https://edm.service.com...</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >鉴权ID</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >无</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >接入方式</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >自定义接口接入</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >创建人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >cdp_demo</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新人</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >cdp_demo</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >最近更新时间</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >2023-09-15 10:00:00</span
+                                    >
+                                </div>
+                                <div class="flex justify-between items-start">
+                                    <span
+                                        class="text-text-secondary whitespace-nowrap"
+                                        >主体</span
+                                    >
+                                    <span
+                                        class="text-slate-700 dark:text-slate-300"
+                                        >用户</span
+                                    >
+                                </div>
+                            </div>
+                            <div
+                                class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center gap-4 text-xs flex-wrap rounded-b-lg"
+                            >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >测试发送</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >查看</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >更新配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >频控配置</a
+                                >
+                                <a
+                                    class="text-primary hover:text-primary-hover hover:underline"
+                                    href="#"
+                                    >黑白名单</a
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

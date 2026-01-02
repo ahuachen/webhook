@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs",
+      "Bash(openspec validate:*)",
+      "Bash(find:*)",
+      "Bash(openspec list:*)",
+      "Bash(git init:*)",
+      "Bash(git branch:*)",
+      "Bash(mvn compile:*)",
+      "Bash(mvn clean:*)",
+      "Bash(pnpm install:*)",
+      "Bash(pnpm:*)",
+      "Bash(node:*)",
+      "Bash(corepack enable:*)",
+      "Bash(corepack prepare:*)",
+      "Bash(corepack pnpm:*)",
+      "Bash(timeout:*)",
+      "Bash(mvn spring-boot:run:*)",
+      "Bash(curl:*)",
+      "Bash(npx tsc:*)",
+      "Bash(pkill:*)",
+      "mcp__chrome-devtools__list_pages",
+      "mcp__chrome-devtools__navigate_page",
+      "mcp__chrome-devtools__take_snapshot",
+      "mcp__chrome-devtools__list_console_messages",
+      "mcp__chrome-devtools__get_console_message",
+      "mcp__chrome-devtools__list_network_requests",
+      "mcp__chrome-devtools__evaluate_script",
+      "Bash(tee:*)",
+      "Bash(kill:*)",
+      "Bash(lsof:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "mcp__chrome-devtools__get_network_request",
+      "mcp__chrome-devtools__click",
+      "mcp__chrome-devtools__fill",
+      "Bash(xargs kill:*)"
+    ]
+  }
+}
