@@ -135,6 +135,91 @@
           </div>
         </el-tab-pane>
 
+        <!-- API 密钥设置 -->
+        <el-tab-pane label="API 密钥设置" name="api-key">
+          <div class="tab-content">
+            <div class="settings-section">
+              <h3 class="section-title">API 密钥配置</h3>
+              <div class="settings-form">
+                <el-form :model="apiKeyConfig" label-width="120px">
+                  <el-form-item label="密钥名称">
+                    <el-input
+                      v-model="apiKeyConfig.name"
+                      placeholder="为 API 密钥起一个名称"
+                      clearable
+                    />
+                    <div class="form-help">为您的 API 密钥指定一个便于识别的名称</div>
+                  </el-form-item>
+
+                  <el-form-item label="密钥描述">
+                    <el-input
+                      v-model="apiKeyConfig.description"
+                      type="textarea"
+                      :rows="3"
+                      placeholder="描述此 API 密钥的用途"
+                      clearable
+                    />
+                    <div class="form-help">简要描述此 API 密钥的用途和权限范围</div>
+                  </el-form-item>
+
+                  <el-form-item label="API 密钥">
+                    <el-input
+                      v-model="apiKeyConfig.key"
+                      :type="showApiKey ? 'text' : 'password'"
+                      placeholder="输入您的 API 密钥"
+                      clearable
+                    >
+                      <template #suffix>
+                        <el-button
+                          :icon="showApiKey ? EyeOff : Eye"
+                          @click="showApiKey = !showApiKey"
+                          text
+                          size="small"
+                        />
+                      </template>
+                    </el-input>
+                    <div class="form-help">输入有效的 API 密钥以访问后端服务</div>
+                  </el-form-item>
+
+                  <el-form-item label="启用状态">
+                    <el-switch
+                      v-model="apiKeyConfig.enabled"
+                      inline-prompt
+                      :active-text="apiKeyConfig.enabled ? '已启用' : '启用'"
+                      :inactive-text="!apiKeyConfig.enabled ? '已禁用' : '禁用'"
+                    />
+                    <div class="form-help">启用后，API 请求将使用此密钥进行身份验证</div>
+                  </el-form-item>
+                </el-form>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h3 class="section-title">密钥测试</h3>
+              <div class="connection-test">
+                <el-button
+                  type="primary"
+                  :loading="testingConnection"
+                  @click="testApiKey"
+                >
+                  <template #icon>
+                    <el-icon><Key /></el-icon>
+                  </template>
+                  测试 API 密钥
+                </el-button>
+                <div v-if="connectionStatus" class="test-result">
+                  <el-tag :type="connectionStatus.type">
+                    {{ connectionStatus.message }}
+                  </el-tag>
+                  <div class="test-detail" v-if="connectionStatus.detail">
+                    {{ connectionStatus.detail }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </el-tab-pane>
+
         <!-- 关于 -->
         <el-tab-pane label="关于" name="about">
           <div class="tab-content">
@@ -211,12 +296,16 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useAppStore } from '@stores/app'
+import { useAuthStore } from '@stores/auth'
 import { apiService } from '@services/api'
 import {
   HomeFilled,
   ArrowLeft,
   Connection,
-  Platform
+  Platform,
+  Key,
+  Eye,
+  EyeOff
 } from '@element-plus/icons-vue'
 
 const appStore = useAppStore()
@@ -230,6 +319,16 @@ const showBreadcrumb = ref(true)
 const showAnimation = ref(true)
 const saving = ref(false)
 const testingConnection = ref(false)
+
+// API Key 配置
+const authStore = useAuthStore()
+const apiKeyConfig = ref({
+  key: authStore.getApiKeyConfig().key || '',
+  enabled: authStore.getApiKeyConfig().enabled || false,
+  name: authStore.getApiKeyConfig().name || '',
+  description: authStore.getApiKeyConfig().description || ''
+})
+const showApiKey = ref(false)
 
 // 通知设置
 const notifications = ref({
@@ -303,6 +402,38 @@ const testConnection = async () => {
   }
 }
 
+const testApiKey = async () => {
+  if (!apiKeyConfig.value.key) {
+    ElMessage.warning('请输入 API 密钥')
+    return
+  }
+
+  testingConnection.value = true
+  connectionStatus.value = null
+
+  try {
+    // 创建一个临时的 API 服务实例来测试密钥
+    // 这里使用一个测试端点来验证密钥是否有效
+    const response = await apiService.get('/api/test-auth')
+
+    connectionStatus.value = {
+      type: 'success',
+      message: 'API 密钥验证成功',
+      detail: `密钥可用，服务响应正常`
+    }
+    ElMessage.success('API 密钥验证成功')
+  } catch (error: any) {
+    connectionStatus.value = {
+      type: 'error',
+      message: 'API 密钥验证失败',
+      detail: error.message || 'API 密钥无效或无权限访问服务'
+    }
+    ElMessage.error('API 密钥验证失败')
+  } finally {
+    testingConnection.value = false
+  }
+}
+
 const saveSettings = async () => {
   saving.value = true
 
@@ -318,6 +449,14 @@ const saveSettings = async () => {
       notificationTypes: notificationTypes.value,
       apiConfig: apiConfig.value
     }))
+
+    // 保存 API 密钥配置
+    authStore.saveApiKeyConfig({
+      key: apiKeyConfig.value.key,
+      enabled: apiKeyConfig.value.enabled,
+      name: apiKeyConfig.value.name,
+      description: apiKeyConfig.value.description
+    })
 
     // 应用设置
     appStore.setTheme(theme.value as any)
@@ -344,6 +483,15 @@ const resetSettings = () => {
   notificationTypes.value = { success: true, failure: true, warning: true, system: true }
   apiConfig.value = { timeout: 30000, retryCount: 3, enableCache: true }
 
+  // 重置 API 密钥配置
+  apiKeyConfig.value = {
+    key: '',
+    enabled: false,
+    name: '',
+    description: ''
+  }
+  authStore.clearApiKey()
+
   ElMessage.info('设置已重置为默认值')
 }
 
@@ -364,6 +512,15 @@ onMounted(() => {
     } catch (error) {
       console.warn('加载设置失败:', error)
     }
+  }
+
+  // 从本地存储加载 API 密钥配置
+  const savedApiKeyConfig = authStore.getApiKeyConfig()
+  apiKeyConfig.value = {
+    key: savedApiKeyConfig.key || '',
+    enabled: savedApiKeyConfig.enabled || false,
+    name: savedApiKeyConfig.name || '',
+    description: savedApiKeyConfig.description || ''
   }
 })
 </script>

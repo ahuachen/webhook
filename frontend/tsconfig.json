@@ -29,7 +29,8 @@
       "@router/*": ["./src/router/*"],
       "@types/*": ["./src/types/*"],
       "@utils/*": ["./src/utils/*"],
-      "@assets/*": ["./src/assets/*"]
+      "@assets/*": ["./src/assets/*"],
+      "@composables/*": ["./src/composables/*"]
     }
   }
 }

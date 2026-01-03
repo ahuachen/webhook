@@ -4,6 +4,7 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig
 } from 'axios'
+import { useAuthStore } from '@/stores/auth'
 import type { ApiResponse, ErrorResponse } from '@/types/api'
 
 class ApiService {
@@ -30,10 +31,14 @@ class ApiService {
     // 请求拦截器
     this.instance.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
-        // 添加认证令牌
-        const token = this.getToken()
-        if (token && config.headers) {
-          config.headers.Authorization = `Bearer ${token}`
+        // 添加 API 密钥认证
+        const authStore = useAuthStore()
+        const apiKey = authStore.apiKey
+
+        if (apiKey && config.headers) {
+          // 使用 Bearer 格式或者 X-API-Key 格式取决于后端实现
+          config.headers.Authorization = `Bearer ${apiKey}`
+          // 或者使用自定义头: config.headers['X-API-Key'] = apiKey
         }
 
         // 添加请求时间戳
@@ -106,30 +111,32 @@ class ApiService {
     )
   }
 
-  private getToken(): string | null {
-    // TODO: 从 store 或 localStorage 获取 token
-    return localStorage.getItem('access_token')
+  private getApiKey(): string | null {
+    const authStore = useAuthStore()
+    return authStore.apiKey
   }
 
   private handleUnauthorized(): void {
-    // TODO: 清除认证信息并重定向到登录页
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('refresh_token')
-    window.location.href = '/login'
+    // 清除认证信息并可能触发重新配置 API key 的提示
+    const authStore = useAuthStore()
+    authStore.clearApiKey()
+    console.warn('认证失败，请配置有效的 API 密钥')
+    // 可以考虑跳转到设置页面
+    // window.location.href = '/settings'
   }
 
   private handleForbidden(): void {
-    // TODO: 显示权限不足提示
+    // 显示权限不足提示
     console.warn('权限不足')
   }
 
   private handleNotFound(): void {
-    // TODO: 显示资源未找到提示
+    // 显示资源未找到提示
     console.warn('资源未找到')
   }
 
   private handleServerError(): void {
-    // TODO: 显示服务器错误提示
+    // 显示服务器错误提示
     console.error('服务器内部错误')
   }
 
