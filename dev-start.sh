@@ -10,9 +10,14 @@ echo "🚀 启动 Webhook 开发服务..."
 # 检查并创建日志目录
 mkdir -p logs
 
+# 编译后端
+echo "🔨 编译后端服务..."
+cd backend
+mvn clean compile -DskipTests
+echo "   后端编译完成"
+
 # 启动后端
 echo "📡 启动后端服务..."
-cd backend
 mvn spring-boot:run -Dspring-boot.run.profiles=dev > ../logs/backend.log 2>&1 &
 BACKEND_PID=$!
 echo $BACKEND_PID > ../logs/backend.pid

@@ -1,5 +1,6 @@
-package com.example.webhook.engine;
+package com.example.webhook.engine.impl;
 
+import com.example.webhook.engine.VariableReplacer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;

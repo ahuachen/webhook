@@ -1,7 +1,8 @@
-package com.example.webhook.engine;
+package com.example.webhook.engine.impl;
 
 import com.example.webhook.dto.WebhookClientCreateRequest;
 import com.example.webhook.dto.WebhookClientResponse;
+import com.example.webhook.engine.JsonPathParser;
 import com.jayway.jsonpath.*;
 import com.jayway.jsonpath.spi.json.JacksonJsonProvider;
 import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider;
