@@ -24,6 +24,7 @@
     "jsonpath-plus": "^8.0.0",
     "lodash-es": "^4.17.21",
     "pinia": "^2.1.7",
+    "vibe-kanban-web-companion": "^0.0.5",
     "vue": "^3.4.0",
     "vue-router": "^4.3.0"
   },

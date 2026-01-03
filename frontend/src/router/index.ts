@@ -4,12 +4,7 @@ import type { RouteRecordRaw } from 'vue-router'
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    name: 'Home',
-    component: () => import('@views/HomeView.vue'),
-    meta: {
-      title: '首页',
-      requiresAuth: false
-    }
+    redirect: '/webhook-clients'
   },
   {
     path: '/about',
