@@ -1,0 +1,39 @@
+{
+  "name": "webhook-monorepo",
+  "version": "1.0.0",
+  "description": "Webhook 服务 - 一个功能完整的 Webhook 服务，支持配置管理、调用执行、响应解析和记录管理",
+  "scripts": {
+    "setup": "bash setup.sh",
+    "dev": "concurrently \"cd backend && mvn spring-boot:run\" \"cd frontend && pnpm dev\"",
+    "dev:backend": "cd backend && mvn spring-boot:run",
+    "dev:frontend": "cd frontend && pnpm dev",
+    "build": "npm-run-all build:backend build:frontend",
+    "build:backend": "cd backend && mvn package -DskipTests",
+    "build:frontend": "cd frontend && pnpm build",
+    "test": "npm-run-all test:backend test:frontend",
+    "test:backend": "cd backend && mvn test",
+    "test:frontend": "cd frontend && pnpm test",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down",
+    "docker:build": "docker-compose build",
+    "format": "cd backend && mvn spotless:apply && cd ../frontend && pnpm format",
+    "lint": "cd frontend && pnpm lint"
+  },
+  "keywords": [
+    "webhook",
+    "spring-boot",
+    "vue",
+    "typescript",
+    "microservice"
+  ],
+  "author": "Webhook Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "npm-run-all": "^4.1.5"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
