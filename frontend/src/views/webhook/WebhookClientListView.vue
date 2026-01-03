@@ -28,6 +28,12 @@
         </div>
       </div>
       <div class="actions-container">
+        <el-button class="records-btn" @click="viewAllCallRecords">
+          <template #icon>
+            <el-icon><Clock /></el-icon>
+          </template>
+          查看全部记录
+        </el-button>
         <el-button class="import-btn" @click="importConfig">
           <template #icon>
             <el-icon><Upload /></el-icon>
@@ -65,17 +71,28 @@
           v-for="client in clientList"
           :key="client.id"
           class="client-card"
+          :class="client.enabled ? 'enabled' : 'disabled'"
           @click="handleCardClick(client)"
         >
           <!-- 卡片头部 -->
           <div class="card-header">
-            <h3 class="client-name">{{ client.name }}</h3>
+            <div class="client-header-left">
+              <el-icon :color="client.enabled ? 'success' : 'danger'" class="status-icon">
+                <Connection />
+              </el-icon>
+              <h3 class="client-name">{{ client.name }}</h3>
+            </div>
             <div class="card-actions">
               <!-- 启用/禁用开关 -->
               <el-switch
                 v-model="client.enabled"
                 :active-value="true"
                 :inactive-value="false"
+                active-text="启用"
+                inactive-text="禁用"
+                active-color="#409EFF"
+                inactive-color="#909399"
+                @click.stop
                 @change="(value) => toggleClientStatus(client, value)"
                 size="small"
                 class="status-switch"
@@ -133,7 +150,7 @@
               <span class="info-value">{{ formatDate(client.updatedAt) }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">主体</span>
+              <span class="info-label">描述</span>
               <span class="info-value description">{{ client.description || '-' }}</span>
             </div>
           </div>
@@ -180,21 +197,6 @@
       />
     </div>
 
-    <!-- 创建/编辑对话框 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="80%"
-      top="5vh"
-      destroy-on-close
-    >
-      <WebhookClientForm
-        v-if="dialogVisible"
-        :client-id="editingClientId"
-        @success="handleFormSuccess"
-        @cancel="dialogVisible = false"
-      />
-    </el-dialog>
   </div>
 </template>
 
@@ -205,7 +207,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import type { WebhookClient } from '@types/app'
 import { webhookClientService } from '@services/webhookClient.service'
 import { useWebhookClientStore } from '@stores/webhookClient'
-import WebhookClientForm from './WebhookClientForm.vue'
 import {
   Plus,
   Search,
@@ -231,10 +232,6 @@ const currentPage = ref(1)
 const pageSize = ref(12) // 卡片布局每页显示12个
 const total = ref(0)
 
-// 对话框状态
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const editingClientId = ref<string | null>(null)
 
 // 获取方法类型标签样式
 const getMethodType = (method: string) => {
@@ -310,9 +307,7 @@ const handleRowClick = (row: WebhookClient) => {
 }
 
 const editClient = (client: WebhookClient) => {
-  editingClientId.value = client.id
-  dialogTitle.value = '编辑 Webhook 客户端'
-  dialogVisible.value = true
+  router.push({ name: 'WebhookClientEdit', params: { id: client.id } })
 }
 
 const testClient = (client: WebhookClient) => {
@@ -346,17 +341,27 @@ const toggleClientStatus = async (client: WebhookClient, value: boolean) => {
     // 如果当前状态已经是目标状态，不需要操作
     if (client.enabled === value) return
 
+    console.log(`切换客户端状态: ${client.name} (ID: ${client.id}) 从 ${client.enabled ? '启用' : '禁用'} 到 ${value ? '启用' : '禁用'}`)
+
     if (value) {
-      await webhookClientStore.enableClient(client.id)
+      console.log('调用 enableClient API...')
+      const result = await webhookClientStore.enableClient(client.id)
+      console.log('enableClient API 响应:', result)
       ElMessage.success(`已启用客户端 ${client.name}`)
     } else {
-      await webhookClientStore.disableClient(client.id)
+      console.log('调用 disableClient API...')
+      const result = await webhookClientStore.disableClient(client.id)
+      console.log('disableClient API 响应:', result)
       ElMessage.success(`已禁用客户端 ${client.name}`)
     }
+
+    console.log('刷新客户端列表...')
     await fetchClients()
+    console.log('状态切换完成')
   } catch (error: any) {
     console.error('切换客户端状态失败:', error)
-    ElMessage.error(error.message || '操作失败')
+    console.error('错误详情:', error.response || error.message || error)
+    ElMessage.error(error.message || '操作失败，请检查控制台日志')
     // 恢复原始状态
     client.enabled = !value
   }
@@ -364,8 +369,9 @@ const toggleClientStatus = async (client: WebhookClient, value: boolean) => {
 
 const viewCallRecords = (client: WebhookClient) => {
   router.push({
-    name: 'CallRecords',
-    query: { clientId: client.id }
+    name: 'WebhookClientDetail',
+    params: { id: client.id },
+    query: { tab: 'records' }
   })
 }
 
@@ -414,16 +420,9 @@ const deleteClient = async (client: WebhookClient) => {
 
 // 创建新客户端
 const createNewClient = () => {
-  editingClientId.value = null
-  dialogTitle.value = '新建 Webhook 客户端'
-  dialogVisible.value = true
+  router.push({ name: 'WebhookClientNew' })
 }
 
-// 表单成功处理
-const handleFormSuccess = () => {
-  dialogVisible.value = false
-  fetchClients()
-}
 
 // 获取客户端列表
 const fetchClients = async () => {
@@ -586,6 +585,17 @@ onMounted(() => {
   gap: 12px;
   flex-wrap: wrap;
 
+  .records-btn {
+    background: var(--el-bg-color);
+    border-color: var(--el-border-color);
+    color: var(--el-text-color-primary);
+
+    &:hover {
+      background: var(--el-fill-color-light);
+      border-color: var(--el-color-primary-light-3);
+    }
+  }
+
   .import-btn {
     background: var(--el-bg-color);
     border-color: var(--el-border-color);
@@ -683,17 +693,37 @@ onMounted(() => {
 .client-card {
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color);
+  border-left: 4px solid var(--el-border-color);
   border-radius: 8px;
   overflow: hidden;
   transition: all 0.3s ease;
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  position: relative;
+
+  // 启用状态卡片
+  &.enabled {
+    border: 1px solid var(--el-color-primary);
+    border-left: 5px solid var(--el-color-primary);
+    .card-header {
+      background: linear-gradient(90deg, var(--el-color-primary-light-9), var(--el-fill-color-light));
+    }
+  }
+
+  // 禁用状态卡片
+  &.disabled {
+    border: 1px solid var(--el-border-color);
+    border-left: 5px solid var(--el-border-color);
+    opacity: 0.85;
+    .card-header {
+      background: linear-gradient(90deg, var(--el-fill-color-light), var(--el-fill-color-light));
+    }
+  }
 
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-    border-color: var(--el-color-primary-light-5);
   }
 
   .card-header {
@@ -702,16 +732,29 @@ onMounted(() => {
     justify-content: space-between;
     padding: 12px 20px;
     border-bottom: 1px solid var(--el-border-color-light);
-    background: var(--el-fill-color-light);
 
-    .client-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--el-text-color-primary);
-      margin: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .client-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0; // 允许文本截断
+
+      .status-icon {
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      .client-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--el-text-color-primary);
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+      }
     }
 
     .card-actions {
@@ -720,8 +763,14 @@ onMounted(() => {
       gap: 12px;
 
       .status-switch {
-        :deep(.el-switch__core) {
-          background-color: var(--el-border-color);
+        // 开关文本样式调整
+        :deep(.el-switch__label) {
+          font-size: 10px;
+          margin: 0 2px;
+
+          &.is-active {
+            color: var(--el-color-primary);
+          }
         }
       }
 

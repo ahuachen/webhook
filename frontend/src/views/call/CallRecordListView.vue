@@ -1,5 +1,14 @@
 <template>
   <div class="call-record-list-view">
+    <!-- 面包屑导航 -->
+    <nav class="breadcrumb">
+      <span class="breadcrumb-item" @click="goToList">Home</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item" @click="goToList">Project Settings</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active">调用记录</span>
+    </nav>
+
     <!-- 页面标题和操作 -->
     <div class="page-header">
       <div class="header-content">
@@ -432,6 +441,11 @@ const exportData = () => {
   ElMessage.info('导出功能开发中')
 }
 
+// 面包屑导航
+const goToList = () => {
+  router.push({ name: 'WebhookClients' })
+}
+
 // 数据获取
 const fetchClients = async () => {
   try {
@@ -552,13 +566,44 @@ onMounted(() => {
   margin: 0 auto;
 }
 
+// 面包屑导航
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--el-text-color-secondary);
+
+  .breadcrumb-item {
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--el-color-primary);
+    }
+
+    &.active {
+      color: var(--el-text-color-primary);
+      font-weight: 500;
+      cursor: default;
+    }
+  }
+
+  .breadcrumb-separator {
+    color: var(--el-text-color-placeholder);
+  }
+}
+
 .page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--el-border-color);
+  padding: 24px;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color);
+  border-radius: 8px;
 }
 
 .header-content {

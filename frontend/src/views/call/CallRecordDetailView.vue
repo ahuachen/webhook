@@ -1,14 +1,15 @@
 <template>
   <div class="call-record-detail-view">
-    <!-- 返回按钮 -->
-    <div class="back-nav">
-      <el-button type="text" @click="goBack">
-        <template #icon>
-          <el-icon><ArrowLeft /></el-icon>
-        </template>
-        返回列表
-      </el-button>
-    </div>
+    <!-- 面包屑导航 -->
+    <nav class="breadcrumb">
+      <span class="breadcrumb-item" @click="goToList">Home</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item" @click="goToList">Project Settings</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item" @click="goToList">调用记录</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active">{{ formatId(record.id) }}</span>
+    </nav>
 
     <!-- 页面头部 -->
     <div class="page-header">
@@ -542,6 +543,10 @@ const goBack = () => {
   emit('close')
 }
 
+const goToList = () => {
+  router.push({ name: 'CallRecords' })
+}
+
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text)
     .then(() => ElMessage.success('已复制到剪贴板'))
@@ -713,13 +718,39 @@ onMounted(() => {
   padding: 16px;
 }
 
-.back-nav {
+// 面包屑导航
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--el-text-color-secondary);
+
+  .breadcrumb-item {
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--el-color-primary);
+    }
+
+    &.active {
+      color: var(--el-text-color-primary);
+      font-weight: 500;
+      cursor: default;
+    }
+  }
+
+  .breadcrumb-separator {
+    color: var(--el-text-color-placeholder);
+  }
 }
 
 .page-header {
-  background: var(--el-fill-color-light);
-  border-radius: 12px;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color);
+  border-radius: 8px;
   padding: 24px;
   margin-bottom: 24px;
   display: flex;
