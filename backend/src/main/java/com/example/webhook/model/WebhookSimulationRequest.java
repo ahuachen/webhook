@@ -47,6 +47,18 @@ public class WebhookSimulationRequest {
     @Column(name = "request_body", length = 10000)
     private String requestBody;
 
+    @Column(name = "response_status")
+    private Integer responseStatus;
+
+    @ElementCollection
+    @CollectionTable(name = "webhook_simulation_response_headers", joinColumns = @JoinColumn(name = "request_id"))
+    @MapKeyColumn(name = "header_name")
+    @Column(name = "header_value")
+    private Map<String, String> responseHeaders;
+
+    @Column(name = "response_body", length = 10000)
+    private String responseBody;
+
     @Column(name = "received_at")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime receivedAt;

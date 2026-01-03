@@ -49,9 +49,6 @@ public class WebhookSimulationReceiverController {
                         .body("Webhook simulation configuration not found for path: " + path);
             }
 
-            // Save the received request for later viewing
-            WebhookSimulationRequest receivedRequest = saveReceivedRequest(request, simulation.getId());
-
             // Build response based on the simulation configuration
             HttpHeaders headers = new HttpHeaders();
             if (simulation.getResponseHeaders() != null) {
@@ -60,6 +57,15 @@ public class WebhookSimulationReceiverController {
 
             String responseBody = simulation.getResponseBody() != null ? simulation.getResponseBody() : "";
             int responseStatus = simulation.getResponseStatus() != null ? simulation.getResponseStatus() : 200;
+
+            // Save the received request with response information
+            WebhookSimulationRequest receivedRequest = saveReceivedRequest(
+                request,
+                simulation.getId(),
+                responseStatus,
+                simulation.getResponseHeaders(),
+                responseBody
+            );
 
             return ResponseEntity.status(responseStatus)
                     .headers(headers)
@@ -72,7 +78,13 @@ public class WebhookSimulationReceiverController {
         }
     }
 
-    private WebhookSimulationRequest saveReceivedRequest(HttpServletRequest request, String simulationId) {
+    private WebhookSimulationRequest saveReceivedRequest(
+        HttpServletRequest request,
+        String simulationId,
+        int responseStatus,
+        Map<String, String> responseHeaders,
+        String responseBody
+    ) {
         // Extract request headers
         Map<String, String> headers = new HashMap<>();
         Enumeration<String> headerNames = request.getHeaderNames();
@@ -99,10 +111,16 @@ public class WebhookSimulationReceiverController {
                 .requestHeaders(headers)
                 .requestQueryParams(queryParams)
                 .requestBody(body)
+                .responseStatus(responseStatus)
+                .responseHeaders(responseHeaders)
+                .responseBody(responseBody)
                 .receivedAt(LocalDateTime.now())
                 .build();
 
-        return webhookSimulationService.saveReceivedRequest(receivedRequest);
+        log.info("Saving request with response - status: {}, body: {}, headers: {}", responseStatus, responseBody, responseHeaders);
+        WebhookSimulationRequest saved = webhookSimulationService.saveReceivedRequest(receivedRequest);
+        log.info("Saved request - responseStatus: {}, responseBody: {}", saved.getResponseStatus(), saved.getResponseBody());
+        return saved;
     }
 
     private String getRequestBody(HttpServletRequest request) {

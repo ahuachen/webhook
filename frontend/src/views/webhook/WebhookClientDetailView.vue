@@ -319,14 +319,11 @@
                       <el-tab-pane label="响应数据" name="response">
                         <div class="response-preview">
                           <el-scrollbar max-height="300px">
-                            <pre>{{ formatResponse(testResult.response) }}</pre>
+                            <pre>{{ testResult.response }}</pre>
                           </el-scrollbar>
                           <div class="preview-actions">
-                            <el-button type="text" @click="copyToClipboard(JSON.stringify(testResult.response))">
+                            <el-button type="text" @click="copyToClipboard(testResult.response)">
                               复制
-                            </el-button>
-                            <el-button type="text" @click="formatResponseData">
-                              格式化
                             </el-button>
                           </div>
                         </div>
@@ -367,6 +364,40 @@
                     </el-tabs>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </el-tab-pane>
+
+        <!-- API 调用 -->
+        <el-tab-pane label="API 调用" name="api">
+          <div class="tab-content">
+            <div class="api-container">
+              <div class="language-selector">
+                <div class="selector-group">
+                  <span class="selector-label">API 类型：</span>
+                  <el-radio-group v-model="selectedApiType" size="large">
+                    <el-radio-button label="remote">调用远程服务</el-radio-button>
+                    <el-radio-button label="client">调用 Client 本身</el-radio-button>
+                  </el-radio-group>
+                </div>
+                <div class="selector-group">
+                  <span class="selector-label">编程语言：</span>
+                  <el-radio-group v-model="selectedLanguage" size="large">
+                    <el-radio-button label="curl">cURL</el-radio-button>
+                    <el-radio-button label="python">Python</el-radio-button>
+                    <el-radio-button label="react">React</el-radio-button>
+                    <el-radio-button label="java">Java HTTP</el-radio-button>
+                    <el-radio-button label="java-sdk">Java SDK</el-radio-button>
+                  </el-radio-group>
+                </div>
+                <el-button type="primary" @click="copyCode" :icon="CopyDocument">
+                  复制代码
+                </el-button>
+              </div>
+
+              <div class="code-preview">
+                <pre><code>{{ getApiCode() }}</code></pre>
               </div>
             </div>
           </div>
@@ -440,7 +471,7 @@ interface TestResult {
   statusCode: number
   statusText: string
   duration: number
-  response: any
+  response: string
   parsedData?: Array<{
     name: string
     value: any
@@ -448,7 +479,7 @@ interface TestResult {
     source: string
   }>
   requestHeaders: Record<string, string>
-  requestBody: any
+  requestBody: string
 }
 
 const route = useRoute()
@@ -496,6 +527,10 @@ const testForm = ref({
 const testResult = ref<TestResult | null>(null)
 const resultActiveTab = ref('response')
 const canTest = computed(() => client.value.enabled)
+
+// API 相关状态
+const selectedLanguage = ref('curl')
+const selectedApiType = ref('remote') // 'remote' = 调用远程服务, 'client' = 调用 Client 本身
 
 // 方法
 const getMethodType = (method: string) => {
@@ -604,24 +639,6 @@ const resetTestForm = () => {
   testResult.value = null
 }
 
-const formatResponse = (response: any) => {
-  if (typeof response === 'string') {
-    try {
-      const parsed = JSON.parse(response)
-      return JSON.stringify(parsed, null, 2)
-    } catch {
-      return response
-    }
-  }
-  return JSON.stringify(response, null, 2)
-}
-
-const formatResponseData = () => {
-  if (testResult.value) {
-    testResult.value.response = formatResponse(testResult.value.response)
-  }
-}
-
 const copyToClipboard = (text: string) => {
   navigator.clipboard.writeText(text)
     .then(() => ElMessage.success('已复制到剪贴板'))
@@ -702,11 +719,11 @@ const executeTest = async () => {
         statusCode: result.statusCode || 200,
         statusText: result.success ? 'OK' : 'Error',
         duration: result.duration || 0,
-        response: result.data || {},
+        response: result.rawResponse || JSON.stringify(result.data || {}, null, 2),
         // parsedData字段暂时留空，后续可以从调用记录获取
         parsedData: undefined,
-        requestHeaders: {},
-        requestBody: {}
+        requestHeaders: result.requestHeaders || {},
+        requestBody: result.requestBody || ''
       }
 
       ElMessage.success('测试调用成功')
@@ -717,12 +734,12 @@ const executeTest = async () => {
         statusCode: 500,
         statusText: 'Internal Server Error',
         duration: 0,
-        response: {
+        response: JSON.stringify({
           error: '测试调用失败',
           message: response.message || '未知错误'
-        },
+        }, null, 2),
         requestHeaders: {},
-        requestBody: {}
+        requestBody: ''
       }
     }
 
@@ -735,12 +752,12 @@ const executeTest = async () => {
       statusCode: 500,
       statusText: 'Internal Server Error',
       duration: 0,
-      response: {
+      response: JSON.stringify({
         error: '测试调用失败',
         message: error.message || '网络错误'
-      },
+      }, null, 2),
       requestHeaders: {},
-      requestBody: {}
+      requestBody: ''
     }
   } finally {
     testing.value = false
@@ -783,6 +800,449 @@ const fetchClientData = async () => {
   } catch (error) {
     ElMessage.error('获取客户端数据失败')
     console.error('获取客户端数据失败:', error)
+  }
+}
+
+// API 代码生成
+const getApiCode = () => {
+  if (!client.value) return ''
+
+  // 调用 Client 本身的 API
+  if (selectedApiType.value === 'client') {
+    const { id, name } = client.value
+    const backendHost = window.location.hostname === 'localhost' ? 'localhost:8080' : window.location.host
+    const protocol = window.location.protocol
+    const apiUrl = `${protocol}//${backendHost}/api/webhook-calls/${id}`
+
+    switch (selectedLanguage.value) {
+      case 'curl':
+        return generateClientCurlCode(apiUrl, name)
+      case 'python':
+        return generateClientPythonCode(apiUrl, name)
+      case 'react':
+        return generateClientReactCode(apiUrl, name)
+      case 'java':
+        return generateClientJavaCode(apiUrl, name)
+      case 'java-sdk':
+        return generateClientJavaSDKCode(id, name)
+      default:
+        return ''
+    }
+  }
+
+  // 调用远程服务的 API
+  const { method, url, headers, body, contentType } = client.value
+  const headersObj = parseHeaders(headers)
+  const hasBody = body && body.trim()
+
+  switch (selectedLanguage.value) {
+    case 'curl':
+      return generateCurlCode(method, url, headersObj, contentType, hasBody ? body : null)
+    case 'python':
+      return generatePythonCode(method, url, headersObj, contentType, hasBody ? body : null)
+    case 'react':
+      return generateReactCode(method, url, headersObj, contentType, hasBody ? body : null)
+    case 'java':
+      return generateJavaCode(method, url, headersObj, contentType, hasBody ? body : null)
+    case 'java-sdk':
+      return generateRemoteJavaSDKCode(client.value)
+    default:
+      return ''
+  }
+}
+
+const parseHeaders = (headers: string[]) => {
+  const headersObj: Record<string, string> = {}
+  headers.forEach(header => {
+    const colonIndex = header.indexOf(':')
+    if (colonIndex > 0) {
+      const key = header.substring(0, colonIndex).trim()
+      const value = header.substring(colonIndex + 1).trim()
+      headersObj[key] = value
+    }
+  })
+  return headersObj
+}
+
+const generateCurlCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null) => {
+  let code = `curl -X ${method} "${url}" \\\n`;
+
+  // 添加 Content-Type
+  if (contentType) {
+    code += `  -H "Content-Type: ${contentType}" \\\n`;
+  }
+
+  // 添加其他请求头
+  Object.entries(headers).forEach(([key, value]) => {
+    if (key.toLowerCase() !== 'content-type') {
+      code += `  -H "${key}: ${value}" \\\n`;
+    }
+  });
+
+  // 添加请求体
+  if (body) {
+    code += `  -d '${body}'`;
+  }
+
+  return code;
+}
+const generatePythonCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null) => {
+  let code = `import requests\n\n`;
+  code += `url = "${url}"\n`;
+  code += `headers = {\n`;
+
+  if (contentType) {
+    code += `    "Content-Type": "${contentType}",\n`;
+  }
+
+  Object.entries(headers).forEach(([key, value], index) => {
+    if (key.toLowerCase() !== 'content-type') {
+      code += `    "${key}": "${value}"${index < Object.keys(headers).length - 1 ? '' : ','}\n`;
+    }
+  });
+
+  code += `}\n\n`;
+
+  if (body) {
+    code += `data = ${body}\n\n`;
+    code += `response = requests.${method.toLowerCase()}(url, headers=headers, json=data)\n`;
+  } else {
+    code += `response = requests.${method.toLowerCase()}(url, headers=headers)\n`;
+  }
+
+  code += `\nprint(response.status_code)\nprint(response.json())`;
+
+  return code;
+}
+
+const generateReactCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null) => {
+  let code = `import axios from 'axios'\n\n`;
+  code += `const ${method.toLowerCase()}Webhook = async () => {\n`;
+  code += `  try {\n`;
+  code += `    const response = await axios.${method.toLowerCase()}('${url}', {\n`;
+  code += `      headers: {\n`;
+
+  if (contentType) {
+    code += `        'Content-Type': '${contentType}',\n`;
+  }
+
+  Object.entries(headers).forEach(([key, value], index) => {
+    if (key.toLowerCase() !== 'content-type') {
+      code += `        '${key}': '${value}',\n`;
+    }
+  });
+
+  code += `      },\n`;
+
+  if (body) {
+    code += `      data: ${body},\n`;
+  }
+
+  code += `    })\n`;
+  code += `    \n`;
+  code += `    console.log('Status:', response.status)\n`;
+  code += `    console.log('Data:', response.data)\n`;
+  code += `  } catch (error) {\n`;
+  code += `    console.error('Error:', error)\n`;
+  code += `  }\n`;
+  code += `}\n\n`;
+  code += `${method.toLowerCase()}Webhook()`;
+
+  return code;
+}
+
+const generateJavaCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null) => {
+  let code = `import java.io.IOException;\n`
+  code += `import java.net.URI;\n`
+  code += `import java.net.http.HttpClient;\n`
+  code += `import java.net.http.HttpRequest;\n`
+  code += `import java.net.http.HttpResponse;\n`
+  code += `import java.time.Duration;\n\n`
+  code += `public class WebhookClient {\n`
+  code += `    public static void main(String[] args) throws IOException, InterruptedException {\n`
+  code += `        HttpClient client = HttpClient.newHttpClient();\n\n`
+  code += `        HttpRequest request = HttpRequest.newBuilder()\n`;
+  code += `                .uri(URI.create("${url}"))\n`;
+  code += `                .timeout(Duration.ofSeconds(30))\n`;
+  code += `                .${method.toLowerCase()}(HttpRequest.BodyPublishers.ofString("${body || ''}"))\n`;
+
+  code += `                .header("Content-Type", "${contentType || 'application/json'}")\n`;
+
+  Object.entries(headers).forEach(([key, value]) => {
+    if (key.toLowerCase() !== 'content-type') {
+      code += `                .header("${key}", "${value}")\n`;
+    }
+  });
+
+  code += `                .build();\n\n`;
+  code += `        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());\n\n`;
+  code += `        System.out.println("Status: " + response.statusCode());\n`
+  code += `        System.out.println("Response: " + response.body());\n`
+  code += `    }\n`
+  code += `}\n`
+  
+  return code;
+}
+
+// 生成调用 Client 本身的代码
+const generateClientCurlCode = (apiUrl: string, clientName: string) => {
+  let code = `curl -X POST "${apiUrl}" \\\n`;
+  code += `  -H "Content-Type: application/json" \\\n`;
+  code += `  -d '{\n`;
+  code += `    "context": {\n`;
+  code += `      "key": "value"\n`;
+  code += `    },\n`;
+  code += `    "forceSync": true\n`;
+  code += `  }'\n\n`;
+  code += `# 调用 Webhook Client: ${clientName}\n`;
+  code += `# API 端点: ${apiUrl}`;
+
+  return code;
+}
+
+const generateClientPythonCode = (apiUrl: string, clientName: string) => {
+  let code = `import requests\n\n`;
+  code += `# 调用 Webhook Client: ${clientName}\n`;
+  code += `url = "${apiUrl}"\n`;
+  code += `headers = {"Content-Type": "application/json"}\n`;
+  code += `data = {\n`;
+  code += `    "context": {\n`;
+  code += `        "key": "value"\n`;
+  code += `    },\n`;
+  code += `    "forceSync": True\n`;
+  code += `}\n\n`;
+  code += `response = requests.post(url, json=data, headers=headers)\n\n`;
+  code += `print(f"Status: {response.status_code}")\n`;
+  code += `print(f"Response: {response.json()}")`;
+
+  return code;
+}
+
+const generateClientReactCode = (apiUrl: string, clientName: string) => {
+  let code = `import axios from 'axios'\n\n`;
+  code += `// 调用 Webhook Client: ${clientName}\n`;
+  code += `const callWebhookClient = async () => {\n`;
+  code += `  try {\n`;
+  code += `    const response = await axios.post('${apiUrl}', {\n`;
+  code += `      context: {\n`;
+  code += `        key: 'value'\n`;
+  code += `      },\n`;
+  code += `      forceSync: true\n`;
+  code += `    }, {\n`;
+  code += `      headers: {\n`;
+  code += `        'Content-Type': 'application/json'\n`;
+  code += `      }\n`;
+  code += `    })\n`;
+  code += `    \n`;
+  code += `    console.log('Status:', response.data.code)\n`;
+  code += `    console.log('Data:', response.data.data)\n`;
+  code += `  } catch (error) {\n`;
+  code += `    console.error('Error:', error)\n`;
+  code += `  }\n`;
+  code += `}\n\n`;
+  code += `callWebhookClient()`;
+
+  return code;
+}
+
+const generateClientJavaCode = (apiUrl: string, clientName: string) => {
+  let code = `import java.io.IOException;\n`;
+  code += `import java.net.URI;\n`;
+  code += `import java.net.http.HttpClient;\n`;
+  code += `import java.net.http.HttpRequest;\n`;
+  code += `import java.net.http.HttpResponse;\n`;
+  code += `import java.time.Duration;\n\n`;
+  code += `// 调用 Webhook Client: ${clientName}\n`;
+  code += `public class CallWebhookClient {\n`;
+  code += `    public static void main(String[] args) throws IOException, InterruptedException {\n`;
+  code += `        HttpClient client = HttpClient.newHttpClient();\n\n`;
+  code += `        String requestBody = "{\\"context\\":{\\"key\\":\\"value\\"},\\"forceSync\\":true}";\n\n`;
+  code += `        HttpRequest request = HttpRequest.newBuilder()\n`;
+  code += `                .uri(URI.create("${apiUrl}"))\n`;
+  code += `                .timeout(Duration.ofSeconds(30))\n`;
+  code += `                .header("Content-Type", "application/json")\n`;
+  code += `                .POST(HttpRequest.BodyPublishers.ofString(requestBody))\n`;
+  code += `                .build();\n\n`;
+  code += `        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());\n\n`;
+  code += `        System.out.println("Status: " + response.statusCode());\n`;
+  code += `        System.out.println("Response: " + response.body());\n`;
+  code += `    }\n`;
+  code += `}\n`;
+
+  return code;
+}
+
+// 生成调用 Client 本身的 Java SDK 代码
+const generateClientJavaSDKCode = (clientId: string, clientName: string) => {
+  let code = `import com.example.webhook.dto.CallRequest;\n`;
+  code += `import com.example.webhook.dto.CallResponse;\n`;
+  code += `import com.example.webhook.engine.CallExecutor;\n`;
+  code += `import com.example.webhook.model.WebhookClient;\n`;
+  code += `import com.example.webhook.repository.WebhookClientRepository;\n`;
+  code += `import org.springframework.beans.factory.annotation.Autowired;\n`;
+  code += `import org.springframework.stereotype.Service;\n\n`;
+  code += `import java.util.Collections;\n\n`;
+  code += `/**\n`;
+  code += ` * 直接调用 Webhook Client 的 Java SDK 示例\n`;
+  code += ` * Webhook Client 名称: ${clientName}\n`;
+  code += ` * Client ID: ${clientId}\n`;
+  code += ` */\n`;
+  code += `@Service\n`;
+  code += `public class WebhookClientSDKExample {\n\n`;
+  code += `    @Autowired\n`;
+  code += `    private CallExecutor callExecutor;\n\n`;
+  code += `    @Autowired\n`;
+  code += `    private WebhookClientRepository webhookClientRepository;\n\n`;
+  code += `    /**\n`;
+  code += `     * 同步调用 Webhook Client\n`;
+  code += `     */\n`;
+  code += `    public void callWebhookClientSync() {\n`;
+  code += `        // 获取 Webhook Client 配置\n`;
+  code += `        WebhookClient webhookClient = webhookClientRepository.findById("${clientId}")\n`;
+  code += `                .orElseThrow(() -> new RuntimeException("Webhook Client 不存在"));\n\n`;
+  code += `        // 创建调用请求\n`;
+  code += `        CallRequest callRequest = CallRequest.builder()\n`;
+  code += `                .context(Collections.singletonMap("key", "value"))\n`;
+  code += `                .forceSync(true)  // 强制同步执行\n`;
+  code += `                .build();\n\n`;
+  code += `        // 执行调用\n`;
+  code += `        CallResponse response = callExecutor.executeSync(webhookClient, callRequest);\n\n`;
+  code += `        // 处理响应\n`;
+  code += `        if (response.isSuccess()) {\n`;
+  code += `            System.out.println("调用成功");\n`;
+  code += `            System.out.println("状态码: " + response.getStatusCode());\n`;
+  code += `            System.out.println("响应数据: " + response.getData());\n`;
+  code += `        } else {\n`;
+  code += `            System.out.println("调用失败: " + response.getErrorMessage());\n`;
+  code += `        }\n`;
+  code += `    }\n\n`;
+  code += `    /**\n`;
+  code += `     * 异步调用 Webhook Client\n`;
+  code += `     */\n`;
+  code += `    public void callWebhookClientAsync() {\n`;
+  code += `        // 获取 Webhook Client 配置\n`;
+  code += `        WebhookClient webhookClient = webhookClientRepository.findById("${clientId}")\n`;
+  code += `                .orElseThrow(() -> new RuntimeException("Webhook Client 不存在"));\n\n`;
+  code += `        // 创建调用请求\n`;
+  code += `        CallRequest callRequest = CallRequest.builder()\n`;
+  code += `                .context(Collections.singletonMap("key", "value"))\n`;
+  code += `                .build();\n\n`;
+  code += `        // 异步执行调用\n`;
+  code += `        CallResponse response = callExecutor.executeAsync(webhookClient, callRequest);\n\n`;
+  code += `        // 获取调用记录 ID\n`;
+  code += `        String callRecordId = response.getCallRecordId();\n`;
+  code += `        System.out.println("异步调用已提交，记录 ID: " + callRecordId);\n\n`;
+  code += `        // 后续可以通过 callRecordId 获取结果\n`;
+  code += `        // CallResponse asyncResult = callExecutor.getAsyncResult(callRecordId);\n`;
+  code += `    }\n\n`;
+  code += `    /**\n`;
+  code += `     * 带自定义请求体的调用\n`;
+  code += `     */\n`;
+  code += `    public void callWebhookClientWithBody() {\n`;
+  code += `        // 获取 Webhook Client 配置\n`;
+  code += `        WebhookClient webhookClient = webhookClientRepository.findById("${clientId}")\n`;
+  code += `                .orElseThrow(() -> new RuntimeException("Webhook Client 不存在"));\n\n`;
+  code += `        // 创建调用请求，包含自定义请求体\n`;
+  code += `        CallRequest callRequest = CallRequest.builder()\n`;
+  code += `                .context(Collections.singletonMap("key", "value"))\n`;
+  code += `                .body("{\\"customKey\\": \\"customValue\\"}")\n`;
+  code += `                .forceSync(true)\n`;
+  code += `                .build();\n\n`;
+  code += `        // 执行调用\n`;
+  code += `        CallResponse response = callExecutor.executeSync(webhookClient, callRequest);\n\n`;
+  code += `        // 处理响应...\n`;
+  code += `    }\n`;
+  code += `}\n`;
+
+  return code;
+}
+
+// 生成调用远程服务的 Java SDK 代码
+const generateRemoteJavaSDKCode = (client: WebhookClient) => {
+  const { name, id, method, url, contentType } = client;
+  let code = `import com.example.webhook.dto.CallRequest;\n`;
+  code += `import com.example.webhook.dto.CallResponse;\n`;
+  code += `import com.example.webhook.engine.CallExecutor;\n`;
+  code += `import com.example.webhook.model.WebhookClient;\n`;
+  code += `import org.springframework.beans.factory.annotation.Autowired;\n`;
+  code += `import org.springframework.stereotype.Service;\n\n`;
+  code += `import java.util.Collections;\n\n`;
+  code += `/**\n`;
+  code += ` * 使用 Java SDK 直接调用远程服务的示例\n`;
+  code += ` * Webhook Client 名称: ${name}\n`;
+  code += ` * 目标 URL: ${url}\n`;
+  code += ` */\n`;
+  code += `@Service\n`;
+  code += `public class RemoteServiceSDKExample {\n\n`;
+  code += `    @Autowired\n`;
+  code += `    private CallExecutor callExecutor;\n\n`;
+  code += `    /**\n`;
+  code += `     * 使用 Webhook Client 配置调用远程服务\n`;
+  code += `     */\n`;
+  code += `    public void callRemoteService() {\n`;
+  code += `        // 创建 Webhook Client 配置\n`;
+  code += `        WebhookClient webhookClient = WebhookClient.builder()\n`;
+  code += `                .id("${id}")\n`;
+  code += `                .name("${name}")\n`;
+  code += `                .method("${method}")\n`;
+  code += `                .url("${url}")\n`;
+  code += `                .contentType("${contentType}")\n`;
+  code += `                .enabled(true)\n`;
+  code += `                .timeout(30000)\n`;
+  code += `                .build();\n\n`;
+  code += `        // 创建调用请求\n`;
+  code += `        CallRequest callRequest = CallRequest.builder()\n`;
+  code += `                .context(Collections.singletonMap("key", "value"))\n`;
+  code += `                .forceSync(true)\n`;
+  code += `                .build();\n\n`;
+  code += `        // 执行调用\n`;
+  code += `        CallResponse response = callExecutor.executeSync(webhookClient, callRequest);\n\n`;
+  code += `        // 处理响应\n`;
+  code += `        if (response.isSuccess()) {\n`;
+  code += `            System.out.println("调用成功");\n`;
+  code += `            System.out.println("状态码: " + response.getStatusCode());\n`;
+  code += `            System.out.println("响应数据: " + response.getData());\n`;
+  code += `            System.out.println("耗时: " + response.getDuration() + "ms");\n`;
+  code += `        } else {\n`;
+  code += `            System.out.println("调用失败: " + response.getErrorMessage());\n`;
+  code += `        }\n`;
+  code += `    }\n\n`;
+  code += `    /**\n`;
+  code += `     * 带自定义请求头和请求体的调用\n`;
+  code += `     */\n`;
+  code += `    public void callRemoteServiceWithCustomHeaders() {\n`;
+  code += `        // 创建 Webhook Client 配置\n`;
+  code += `        WebhookClient webhookClient = WebhookClient.builder()\n`;
+  code += `                .id("${id}")\n`;
+  code += `                .name("${name}")\n`;
+  code += `                .method("${method}")\n`;
+  code += `                .url("${url}")\n`;
+  code += `                .contentType("${contentType}")\n`;
+  code += `                .enabled(true)\n`;
+  code += `                .timeout(30000)\n`;
+  code += `                .build();\n\n`;
+  code += `        // 创建调用请求\n`;
+  code += `        CallRequest callRequest = CallRequest.builder()\n`;
+  code += `                .context(Collections.singletonMap("key", "value"))\n`;
+  code += `                .body("{\\"customKey\\": \\"customValue\\"}")\n`;
+  code += `                .headers(Collections.singletonMap("Authorization", "Bearer your-token"))\n`;
+  code += `                .forceSync(true)\n`;
+  code += `                .build();\n\n`;
+  code += `        // 执行调用\n`;
+  code += `        CallResponse response = callExecutor.executeSync(webhookClient, callRequest);\n\n`;
+  code += `        // 处理响应...\n`;
+  code += `    }\n`;
+  code += `}\n`;
+
+  return code;
+}
+
+const copyCode = async () => {
+  try {
+    await navigator.clipboard.writeText(getApiCode())
+    ElMessage.success('代码已复制到剪贴板')
+  } catch (error) {
+    ElMessage.error('复制失败')
   }
 }
 
@@ -1176,6 +1636,57 @@ onActivated(() => {
   .variable-item {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+// API 调用
+.api-container {
+  .language-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: var(--el-fill-color-light);
+    border-radius: 8px;
+    flex-wrap: wrap;
+
+    .selector-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .selector-label {
+        font-weight: 500;
+        color: var(--el-text-color-primary);
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .code-preview {
+    background: var(--el-bg-color-page);
+    border: 1px solid var(--el-border-color);
+    border-radius: 8px;
+    padding: 16px;
+    max-height: 500px;
+    overflow-y: auto;
+
+    pre {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: 'Monaco', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+
+      code {
+        color: var(--el-text-color-primary);
+      }
+    }
   }
 }
 </style>

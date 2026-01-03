@@ -40,6 +40,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/swagger-ui/**", "/v3/api-docs/**", "/webjars/**", "/swagger-resources/**").permitAll()
                 // 允许访问API端点（开发环境）
                 .antMatchers("/api/**").permitAll()
+                // 允许访问Webhook模拟接收端点
+                .antMatchers("/webhook-sim/**").permitAll()
                 // 其他所有请求需要认证
                 .anyRequest().authenticated()
             .and()

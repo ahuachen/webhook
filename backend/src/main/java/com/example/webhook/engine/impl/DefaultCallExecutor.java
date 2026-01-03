@@ -9,6 +9,8 @@ import com.example.webhook.model.CallRecord;
 import com.example.webhook.model.WebhookClient;
 import com.example.webhook.repository.CallRecordRepository;
 import com.example.webhook.service.CallRecordService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -170,6 +172,10 @@ public class DefaultCallExecutor implements CallExecutor {
                         httpResult.getStatusCode(),
                         httpResult.getDuration(),
                         parsedData != null ? parsedData : Collections.singletonMap("raw", httpResult.getResponseBody()),
+                        httpResult.getResponseBody(),
+                        httpResult.getResponseHeaders(),
+                        callRecord.getRequestHeaders() != null ? parseJsonToMap(callRecord.getRequestHeaders()) : Collections.emptyMap(),
+                        callRecord.getRequestBody(),
                         callRequest.getTraceId(),
                         "sync",
                         false
@@ -785,6 +791,20 @@ public class DefaultCallExecutor implements CallExecutor {
         }
         sb.append("]");
         return sb.toString();
+    }
+
+    // 辅助方法：将JSON字符串解析为Map
+    private Map<String, String> parseJsonToMap(String json) {
+        if (json == null || json.trim().isEmpty()) {
+            return Collections.emptyMap();
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.readValue(json, new TypeReference<Map<String, String>>() {});
+        } catch (Exception e) {
+            log.warn("Failed to parse JSON to Map: {}", e.getMessage());
+            return Collections.emptyMap();
+        }
     }
 
     // 辅助方法：添加执行日志

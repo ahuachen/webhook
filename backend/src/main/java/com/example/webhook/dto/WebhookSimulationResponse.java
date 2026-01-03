@@ -32,6 +32,8 @@ public class WebhookSimulationResponse {
 
     private Map<String, String> responseHeaders;
 
+    private Integer timeout;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

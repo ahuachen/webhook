@@ -48,6 +48,9 @@ public class WebhookSimulation {
     @Column(name = "header_value")
     private Map<String, String> responseHeaders;
 
+    @Column(name = "timeout")
+    private Integer timeout; // Timeout in seconds
+
     @Column(name = "created_at")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;

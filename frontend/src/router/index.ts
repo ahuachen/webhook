@@ -53,14 +53,27 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@views/webhook/WebhookClientEditView.vue'),
     meta: {
       title: '新建 Webhook 客户端',
-    path: '/webhook-simulations',
-    name: 'WebhookSimulations',
-    component: () => import('@views/WebhookSimulationView.vue'),
-    meta: {
-      title: 'Webhook 模拟',
       requiresAuth: true
     }
   },
+  {
+      path: '/webhook-simulations',
+      name: 'WebhookSimulations',
+      component: () => import('@views/WebhookSimulationView.vue'),
+      meta: {
+        title: 'Webhook 模拟',
+        requiresAuth: true
+      }
+    },
+    {
+      path: '/webhook-simulations/:id',
+      name: 'WebhookSimulationDetail',
+      component: () => import('@views/WebhookSimulationDetailView.vue'),
+      meta: {
+        title: 'Webhook 模拟详情',
+        requiresAuth: true
+      }
+    },
   {
     path: '/call-records',
     name: 'CallRecords',

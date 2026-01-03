@@ -9,6 +9,20 @@
       <span class="breadcrumb-item active">Webhook List</span>
     </nav>
 
+    <!-- Server 模拟入口 -->
+    <div class="simulation-entry-bar">
+      <div class="entry-content">
+        <el-icon class="entry-icon" color="#409EFF"><Cpu /></el-icon>
+        <span class="entry-text">需要模拟 Webhook Server 接收请求？</span>
+        <el-button type="primary" @click="goToSimulation" class="entry-btn">
+          <template #icon>
+            <el-icon><Connection /></el-icon>
+          </template>
+          前往 Webhook 模拟服务
+        </el-button>
+      </div>
+    </div>
+
     <!-- 搜索和操作栏 -->
     <div class="search-actions-bar">
       <div class="search-container">
@@ -382,7 +396,7 @@ const viewAllCallRecords = () => {
 const copyClientConfig = async (client: WebhookClient) => {
   try {
     const response = await webhookClientService.duplicateClient(client.id)
-    if (response.success) {
+    if (response.code === 200) {
       ElMessage.success(`已复制客户端 ${client.name}`)
       await fetchClients()
     } else {
@@ -421,6 +435,11 @@ const deleteClient = async (client: WebhookClient) => {
 // 创建新客户端
 const createNewClient = () => {
   router.push({ name: 'WebhookClientNew' })
+}
+
+// 跳转到 Webhook 模拟服务
+const goToSimulation = () => {
+  router.push({ name: 'WebhookSimulations' })
 }
 
 
@@ -505,6 +524,61 @@ onMounted(() => {
 
   .breadcrumb-separator {
     color: var(--el-text-color-placeholder);
+  }
+}
+
+// Server 模拟入口栏
+.simulation-entry-bar {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+
+  .entry-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: space-between;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .entry-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+
+  .entry-text {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 500;
+    color: white;
+
+    @media (max-width: 768px) {
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+  }
+
+  .entry-btn {
+    background: white;
+    border-color: white;
+    color: #667eea;
+    font-weight: 600;
+
+    &:hover {
+      background: #f3f4f6;
+      border-color: #f3f4f6;
+      color: #5568d3;
+    }
+
+    @media (max-width: 768px) {
+      width: 100%;
+    }
   }
 }
 

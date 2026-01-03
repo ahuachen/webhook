@@ -7,6 +7,7 @@ export interface WebhookSimulation {
   responseBody?: string
   responseStatus: number
   responseHeaders?: Record<string, string>
+  timeout?: number
   createdAt?: Date
   updatedAt?: Date
 }
@@ -18,6 +19,7 @@ export interface WebhookSimulationCreateRequest {
   responseBody?: string
   responseStatus: number
   responseHeaders?: Record<string, string>
+  timeout?: number
 }
 
 export interface WebhookSimulationUpdateRequest {
@@ -27,6 +29,7 @@ export interface WebhookSimulationUpdateRequest {
   responseBody?: string
   responseStatus: number
   responseHeaders?: Record<string, string>
+  timeout?: number
 }
 
 export interface WebhookSimulationRequest {
@@ -43,10 +46,10 @@ export interface WebhookSimulationRequest {
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 // API Response Type
-export interface ApiResponse<T> {
-  success: boolean
-  data?: T
+export interface ApiResponse<T = any> {
+  code: number
   message: string
-  code?: string
+  data?: T
   timestamp?: string
+  path?: string
 }

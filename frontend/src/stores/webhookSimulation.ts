@@ -22,15 +22,19 @@ export const useWebhookSimulationStore = defineStore('webhookSimulation', {
     async fetchAllSimulations() {
       this.loading = true
       try {
+        console.log('Fetching all simulations from API...')
         const response = await webhookSimulationService.getAllSimulations()
-        if (response.success && response.data) {
+        console.log('API response:', response)
+        if (response.code === 200 && response.data) {
           this.simulations = response.data.map(sim => ({
             ...sim,
             createdAt: sim.createdAt ? new Date(sim.createdAt) : undefined,
             updatedAt: sim.updatedAt ? new Date(sim.updatedAt) : undefined
           }))
+          console.log('Simulations loaded:', this.simulations.length)
         } else {
           this.error = response.message || '获取Webhook模拟列表失败'
+          console.error('API returned error:', response)
         }
       } catch (error: any) {
         this.error = error.message || '获取Webhook模拟列表时发生错误'
@@ -44,7 +48,7 @@ export const useWebhookSimulationStore = defineStore('webhookSimulation', {
       this.loading = true
       try {
         const response = await webhookSimulationService.getSimulationById(id)
-        if (response.success && response.data) {
+        if (response.code === 200 && response.data) {
           this.currentSimulation = {
             ...response.data,
             createdAt: response.data.createdAt ? new Date(response.data.createdAt) : undefined,
@@ -68,7 +72,7 @@ export const useWebhookSimulationStore = defineStore('webhookSimulation', {
       this.loading = true
       try {
         const response = await webhookSimulationService.createSimulation(simulation)
-        if (response.success && response.data) {
+        if (response.code === 200 && response.data) {
           const newSimulation = {
             ...response.data,
             createdAt: response.data.createdAt ? new Date(response.data.createdAt) : undefined,
@@ -93,7 +97,7 @@ export const useWebhookSimulationStore = defineStore('webhookSimulation', {
       this.loading = true
       try {
         const response = await webhookSimulationService.updateSimulation(id, simulation)
-        if (response.success && response.data) {
+        if (response.code === 200 && response.data) {
           const updatedSimulation = {
             ...response.data,
             createdAt: response.data.createdAt ? new Date(response.data.createdAt) : undefined,
@@ -122,7 +126,7 @@ export const useWebhookSimulationStore = defineStore('webhookSimulation', {
       this.loading = true
       try {
         const response = await webhookSimulationService.deleteSimulation(id)
-        if (response.success) {
+        if (response.code === 200) {
           this.simulations = this.simulations.filter(sim => sim.id !== id)
           if (this.currentSimulation?.id === id) {
             this.currentSimulation = null

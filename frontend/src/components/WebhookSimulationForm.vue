@@ -53,65 +53,194 @@
       </el-row>
 
       <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="响应状态码" prop="responseStatus">
-            <el-input-number
-              v-model="formData.responseStatus"
-              :min="100"
-              :max="599"
-              placeholder="例如: 200"
-              size="large"
-              style="width: 100%"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
 
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="响应头">
-            <div class="headers-container">
-              <div
-                v-for="(header, index) in responseHeaders"
-                :key="index"
-                class="header-row"
-              >
-                <el-input
-                  v-model="header.key"
-                  placeholder="响应头名称"
-                  size="default"
-                  class="header-key"
-                />
-                <el-input
-                  v-model="header.value"
-                  placeholder="响应头值"
-                  size="default"
-                  class="header-value"
-                />
-                <el-button
-                  type="danger"
-                  plain
-                  size="default"
-                  @click="removeResponseHeader(index)"
-                  class="remove-btn"
-                >
-                  <el-icon><Delete /></el-icon>
-                </el-button>
-              </div>
-              <el-button
-                type="primary"
-                plain
-                size="default"
-                @click="addResponseHeader"
-                class="add-header-btn"
-              >
-                <el-icon><Plus /></el-icon>
-                添加响应头
-              </el-button>
-            </div>
-          </el-form-item>
-        </el-col>
-      </el-row>
+              <el-col :span="12">
+
+                <el-form-item label="响应状态码" prop="responseStatus">
+
+                  <el-input-number
+
+                    v-model="formData.responseStatus"
+
+                    :min="100"
+
+                    :max="599"
+
+                    placeholder="例如: 200"
+
+                    size="large"
+
+                    style="width: 100%"
+
+                  />
+
+                </el-form-item>
+
+              </el-col>
+
+              <el-col :span="12">
+
+                <el-form-item label="超时时间（秒）" prop="timeout">
+
+                  <el-input-number
+
+                    v-model="formData.timeout"
+
+                    :min="0"
+
+                    :max="300"
+
+                    placeholder="例如: 30"
+
+                    size="large"
+
+                    style="width: 100%"
+
+                  />
+
+                  <div class="form-tip">0 表示不限制超时时间</div>
+
+                </el-form-item>
+
+              </el-col>
+
+            </el-row>
+
+      
+
+            <el-row :gutter="20">
+
+              <el-col :span="24">
+
+                <el-form-item label="Content-Type">
+
+                  <el-select
+
+                    v-model="contentType"
+
+                    placeholder="选择内容类型"
+
+                    size="large"
+
+                    style="width: 100%"
+
+                    filterable
+
+                    allow-create
+
+                  >
+
+                    <el-option label="application/json" value="application/json" />
+
+                    <el-option label="text/plain" value="text/plain" />
+
+                    <el-option label="text/html" value="text/html" />
+
+                    <el-option label="application/xml" value="application/xml" />
+
+                    <el-option label="application/x-www-form-urlencoded" value="application/x-www-form-urlencoded" />
+
+                  </el-select>
+
+                </el-form-item>
+
+              </el-col>
+
+            </el-row>
+
+      
+
+            <el-row :gutter="20">
+
+              <el-col :span="24">
+
+                <el-form-item label="额外响应头">
+
+                  <div class="headers-container">
+
+                    <div
+
+                      v-for="(header, index) in extraHeaders"
+
+                      :key="index"
+
+                      class="header-row"
+
+                    >
+
+                      <el-input
+
+                        v-model="header.key"
+
+                        placeholder="响应头名称"
+
+                        size="default"
+
+                        class="header-key"
+
+                      />
+
+                      <el-input
+
+                        v-model="header.value"
+
+                        placeholder="响应头值"
+
+                        size="default"
+
+                        class="header-value"
+
+                      />
+
+                      <el-button
+
+                        type="danger"
+
+                        plain
+
+                        size="default"
+
+                        @click="removeExtraHeader(index)"
+
+                        class="remove-btn"
+
+                      >
+
+                        <el-icon><Delete /></el-icon>
+
+                      </el-button>
+
+                    </div>
+
+      
+
+                    <el-button
+
+                      type="primary"
+
+                      plain
+
+                      size="default"
+
+                      @click="addExtraHeader"
+
+                      class="add-header-btn"
+
+                    >
+
+                      <el-icon><Plus /></el-icon>
+
+                      添加额外响应头
+
+                    </el-button>
+
+                  </div>
+
+                </el-form-item>
+
+              </el-col>
+
+            </el-row>
 
       <el-row :gutter="20">
         <el-col :span="24">
@@ -189,11 +318,15 @@ const formData = ref<WebhookSimulationCreateRequest | WebhookSimulationUpdateReq
   method: 'POST',
   responseStatus: 200,
   responseBody: '',
-  responseHeaders: {}
+  responseHeaders: {},
+  timeout: 30
 })
 
-// Response headers
-const responseHeaders = ref<HeaderItem[]>([])
+// Content-Type (单独管理)
+const contentType = ref('application/json')
+
+// Extra response headers (除了 Content-Type 之外的其他响应头)
+const extraHeaders = ref<HeaderItem[]>([])
 
 // Form reference
 const formRef = ref()
@@ -220,21 +353,22 @@ const formRules = reactive({
 // Loading state
 const submitting = ref(false)
 
-// Add a response header
-const addResponseHeader = () => {
-  responseHeaders.value.push({ key: '', value: '' })
+// Add an extra header
+const addExtraHeader = () => {
+  extraHeaders.value.push({ key: '', value: '' })
 }
 
-// Remove a response header
-const removeResponseHeader = (index: number) => {
-  responseHeaders.value.splice(index, 1)
+// Remove an extra header
+const removeExtraHeader = (index: number) => {
+  extraHeaders.value.splice(index, 1)
 }
 
 // Get base URL
 const getBaseUrl = () => {
+  // 模拟服务运行在后端，直接使用后端地址
+  const backendHost = window.location.hostname === 'localhost' ? 'localhost:8080' : window.location.host
   const protocol = window.location.protocol
-  const host = window.location.host
-  return `${protocol}//${host}`
+  return `${protocol}//${backendHost}`
 }
 
 // Initialize form data if editing
@@ -252,9 +386,10 @@ const initFormData = async () => {
           method: simulation.method,
           responseStatus: simulation.responseStatus,
           responseBody: simulation.responseBody || '',
+          timeout: simulation.timeout || 30
         }
 
-        // Convert response headers to form format
+        // Convert response headers to form format (separate Content-Type and extra headers)
         convertObjectToHeaders(simulation.responseHeaders)
       } else {
         ElMessage.error('未找到对应的Webhook模拟配置')
@@ -266,23 +401,37 @@ const initFormData = async () => {
   }
 }
 
-// Convert responseHeaders to object for submission
+// Convert contentType and extraHeaders to object for submission
 const convertHeadersToObject = (): Record<string, string> => {
   const headers: Record<string, string> = {}
-  responseHeaders.value.forEach(header => {
+
+  // Add Content-Type if specified
+  if (contentType.value && contentType.value.trim()) {
+    headers['Content-Type'] = contentType.value.trim()
+  }
+
+  // Add extra headers
+  extraHeaders.value.forEach(header => {
     if (header.key.trim() && header.value.trim()) {
       headers[header.key.trim()] = header.value.trim()
     }
   })
+
   return headers
 }
 
-// Convert object to responseHeaders array for editing
+// Convert object to contentType and extraHeaders for editing
 const convertObjectToHeaders = (headers: Record<string, string> = {}) => {
-  responseHeaders.value = Object.entries(headers).map(([key, value]) => ({
-    key,
-    value
-  }))
+  // Extract Content-Type
+  contentType.value = headers['Content-Type'] || 'application/json'
+
+  // Extract extra headers (excluding Content-Type)
+  extraHeaders.value = Object.entries(headers)
+    .filter(([key]) => key.toLowerCase() !== 'content-type')
+    .map(([key, value]) => ({
+      key,
+      value
+    }))
 }
 
 // Submit form
@@ -341,6 +490,12 @@ onMounted(() => {
   .form-container {
     max-width: 800px;
     margin: 0 auto;
+  }
+
+  .form-tip {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+    margin-top: 4px;
   }
 
   .header-row {

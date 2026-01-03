@@ -8,32 +8,26 @@ import type {
 
 export const webhookSimulationService = {
   async getAllSimulations(): Promise<ApiResponse<WebhookSimulation[]>> {
-    const response = await api.get('/webhook-simulations')
-    return response.data
+    return await api.get('/api/webhook-simulations')
   },
 
   async getSimulationById(id: string): Promise<ApiResponse<WebhookSimulation>> {
-    const response = await api.get(`/webhook-simulations/${id}`)
-    return response.data
+    return await api.get(`/api/webhook-simulations/${id}`)
   },
 
   async createSimulation(data: WebhookSimulationCreateRequest): Promise<ApiResponse<WebhookSimulation>> {
-    const response = await api.post('/webhook-simulations', data)
-    return response.data
+    return await api.post('/api/webhook-simulations', data)
   },
 
   async updateSimulation(id: string, data: WebhookSimulationUpdateRequest): Promise<ApiResponse<WebhookSimulation>> {
-    const response = await api.put(`/webhook-simulations/${id}`, data)
-    return response.data
+    return await api.put(`/api/webhook-simulations/${id}`, data)
   },
 
   async deleteSimulation(id: string): Promise<ApiResponse<void>> {
-    const response = await api.delete(`/webhook-simulations/${id}`)
-    return response.data
+    return await api.delete(`/api/webhook-simulations/${id}`)
   },
 
   async getReceivedRequests(simulationId: string): Promise<ApiResponse<ReceivedWebhookRequest[]>> {
-    const response = await api.get(`/webhook-simulations/${simulationId}/requests`)
-    return response.data
+    return await api.get(`/api/webhook-simulations/${simulationId}/requests`)
   }
 }

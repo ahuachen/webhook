@@ -35,4 +35,6 @@ public class WebhookSimulationUpdateRequest {
     private Integer responseStatus;
 
     private Map<String, String> responseHeaders;
+
+    private Integer timeout;
 }

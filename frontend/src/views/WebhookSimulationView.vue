@@ -2,11 +2,13 @@
   <div class="webhook-simulation-view">
     <!-- 面包屑导航 -->
     <nav class="breadcrumb">
-      <span class="breadcrumb-item">Home</span>
+      <span class="breadcrumb-item" @click="router.push({ name: 'Home' })">Home</span>
       <span class="breadcrumb-separator">/</span>
-      <span class="breadcrumb-item">Webhook 模拟</span>
+      <span class="breadcrumb-item" @click="router.push({ name: 'WebhookClients' })">Project Settings</span>
       <span class="breadcrumb-separator">/</span>
-      <span class="breadcrumb-item active">模拟服务</span>
+      <span class="breadcrumb-item" @click="router.push({ name: 'WebhookClients' })">Webhook List</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active">Webhook 模拟</span>
     </nav>
 
     <!-- 搜索和操作栏 -->
@@ -56,7 +58,7 @@
     </div>
 
     <!-- 模拟配置卡片网格 -->
-    <div class="simulation-grid" v-loading="loading">
+    <div class="simulation-grid" v-loading="webhookSimulationStore.loading">
       <div class="grid-container">
         <div
           v-for="simulation in filteredSimulations"
@@ -107,7 +109,6 @@
             <div class="info-row">
               <span class="info-label">响应状态码</span>
               <span class="info-value">{{ simulation.responseStatus }}</span>
-            </span>
             </div>
             <div class="info-row">
               <span class="info-label">响应头数量</span>
@@ -131,7 +132,7 @@
             <el-link type="primary" @click.stop="editSimulation(simulation)" class="footer-link">
               编辑配置
             </el-link>
-            <el-link type="primary" @click.stop="viewReceivedRequests(simulation)" class="footer-link">
+            <el-link type="primary" @click.stop="viewSimulationDetail(simulation)" class="footer-link">
               查看接收记录
             </el-link>
             <el-link type="primary" @click.stop="copySimulationUrl(simulation)" class="footer-link">
@@ -142,7 +143,7 @@
       </div>
 
       <!-- 空状态 -->
-      <div v-if="filteredSimulations.length === 0 && !loading" class="empty-state">
+      <div v-if="filteredSimulations.length === 0 && !webhookSimulationStore.loading" class="empty-state">
         <el-empty description="暂无Webhook模拟配置" :image-size="200">
           <el-button type="primary" @click="createNewSimulation">创建第一个Webhook模拟配置</el-button>
         </el-empty>
@@ -165,63 +166,14 @@
       />
     </el-dialog>
 
-    <!-- 接收请求详情对话框 -->
-    <el-dialog
-      v-model="requestsDialogVisible"
-      title="接收请求详情"
-      width="80%"
-      top="5vh"
-      destroy-on-close
-    >
-      <div v-if="selectedSimulation" class="requests-details">
-        <h3>模拟配置: {{ selectedSimulation.name }}</h3>
-        <p>URL: {{ getSimulationUrl(selectedSimulation) }}</p>
-        
-        <div class="requests-list" v-if="receivedRequests.length > 0">
-          <div 
-            v-for="request in receivedRequests" 
-            :key="request.id" 
-            class="request-item"
-          >
-            <div class="request-header">
-              <el-tag :type="getMethodType(request.requestMethod)" size="small">
-                {{ request.requestMethod }}
-              </el-tag>
-              <span class="request-time">{{ formatDate(request.receivedAt) }}</span>
-            </div>
-            <div class="request-body">
-              <el-descriptions :column="1" border>
-                <el-descriptions-item label="请求URL">
-                  {{ request.requestUrl }}
-                </el-descriptions-item>
-                <el-descriptions-item label="查询参数" v-if="request.requestQueryParams">
-                  {{ request.requestQueryParams }}
-                </el-descriptions-item>
-                <el-descriptions-item label="请求头">
-                  <div v-for="(value, key) in request.requestHeaders" :key="key" class="header-item">
-                    <strong>{{ key }}:</strong> {{ value }}
-                  </div>
-                </el-descriptions-item>
-                <el-descriptions-item label="请求体" v-if="request.requestBody">
-                  <pre class="request-content">{{ request.requestBody }}</pre>
-                </el-descriptions-item>
-              </el-descriptions>
-            </div>
-          </div>
-        </div>
-        <div v-else class="no-requests">
-          <p>暂无接收的请求</p>
-        </div>
-      </div>
-    </el-dialog>
-  </div>
+    </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import type { WebhookSimulation, WebhookSimulationRequest } from '@/types/webhookSimulation'
+import type { WebhookSimulation } from '@/types/webhookSimulation'
 import { useWebhookSimulationStore } from '@/stores/webhookSimulation'
 import { webhookSimulationService } from '@/services/webhookSimulation.service'
 import WebhookSimulationForm from '@/components/WebhookSimulationForm.vue'
@@ -241,15 +193,11 @@ const router = useRouter()
 const webhookSimulationStore = useWebhookSimulationStore()
 
 // 状态
-const loading = ref(false)
 const searchQuery = ref('')
 const filterMethod = ref('')
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const editingSimulationId = ref<string | null>(null)
-const requestsDialogVisible = ref(false)
-const selectedSimulation = ref<WebhookSimulation | null>(null)
-const receivedRequests = ref<WebhookSimulationRequest[]>([])
 
 // 计算属性：过滤后的模拟配置列表
 const filteredSimulations = computed(() => {
@@ -298,9 +246,10 @@ const truncateText = (text: string, maxLength: number) => {
 
 // 获取模拟URL
 const getSimulationUrl = (simulation: WebhookSimulation) => {
+  // 模拟服务运行在后端，直接使用后端地址
+  const backendHost = window.location.hostname === 'localhost' ? 'localhost:8080' : window.location.host
   const protocol = window.location.protocol
-  const host = window.location.host
-  return `${protocol}//${host}/webhook-sim${simulation.path}`
+  return `${protocol}//${backendHost}/webhook-sim${simulation.path}`
 }
 
 // 事件处理
@@ -324,30 +273,13 @@ const editSimulation = (simulation: WebhookSimulation) => {
 }
 
 const viewSimulation = (simulation: WebhookSimulation) => {
-  // 在实际应用中，这里可能会跳转到详情页面
-  console.log('View simulation:', simulation)
+  // 跳转到详情页面
+  router.push({ name: 'WebhookSimulationDetail', params: { id: simulation.id } })
 }
 
-const viewReceivedRequests = async (simulation: WebhookSimulation) => {
-  selectedSimulation.value = simulation
-  try {
-    const response = await webhookSimulationService.getReceivedRequests(simulation.id!)
-    if (response.success && response.data) {
-      receivedRequests.value = response.data.map(req => ({
-        ...req,
-        receivedAt: req.receivedAt ? new Date(req.receivedAt) : undefined
-      }))
-    } else {
-      receivedRequests.value = []
-      ElMessage.warning(response.message || '该模拟配置暂无接收的请求')
-    }
-    requestsDialogVisible.value = true
-  } catch (error) {
-    console.error('获取接收的请求失败:', error)
-    ElMessage.error('获取接收请求失败')
-    receivedRequests.value = []
-    requestsDialogVisible.value = true
-  }
+// 查看模拟服务详情（接收记录）
+const viewSimulationDetail = (simulation: WebhookSimulation) => {
+  router.push({ name: 'WebhookSimulationDetail', params: { id: simulation.id } })
 }
 
 // 操作函数
@@ -399,7 +331,9 @@ const handleFormSuccess = () => {
 }
 
 onMounted(() => {
+  console.log('WebhookSimulationView mounted, fetching simulations...')
   webhookSimulationStore.fetchAllSimulations()
+  console.log('Simulations after fetch:', webhookSimulationStore.getAllSimulations)
 })
 </script>
 

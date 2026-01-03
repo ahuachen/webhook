@@ -55,6 +55,16 @@ public class CallResponse {
     private Map<String, String> headers;
 
     /**
+     * 请求头（用于测试场景）
+     */
+    private Map<String, String> requestHeaders;
+
+    /**
+     * 请求体（用于测试场景）
+     */
+    private String requestBody;
+
+    /**
      * 错误信息（当success=false时）
      */
     private String errorMessage;
@@ -90,6 +100,29 @@ public class CallResponse {
                 .statusCode(statusCode)
                 .duration(duration)
                 .data(data)
+                .traceId(traceId)
+                .callType(callType)
+                .async(async)
+                .build();
+    }
+
+    /**
+     * 创建成功的响应（带请求信息）
+     */
+    public static CallResponse success(String callRecordId, Integer statusCode, Integer duration,
+                                       Map<String, Object> data, String rawResponse, Map<String, String> headers,
+                                       Map<String, String> requestHeaders, String requestBody,
+                                       String traceId, String callType, boolean async) {
+        return CallResponse.builder()
+                .success(true)
+                .callRecordId(callRecordId)
+                .statusCode(statusCode)
+                .duration(duration)
+                .data(data)
+                .rawResponse(rawResponse)
+                .headers(headers)
+                .requestHeaders(requestHeaders)
+                .requestBody(requestBody)
                 .traceId(traceId)
                 .callType(callType)
                 .async(async)

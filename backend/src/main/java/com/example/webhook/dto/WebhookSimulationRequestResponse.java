@@ -31,5 +31,11 @@ public class WebhookSimulationRequestResponse {
 
     private String requestBody;
 
+    private Integer responseStatus;
+
+    private Map<String, String> responseHeaders;
+
+    private String responseBody;
+
     private LocalDateTime receivedAt;
 }

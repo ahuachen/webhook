@@ -106,6 +106,9 @@ public class WebhookSimulationService {
                     .requestHeaders(request.getRequestHeaders())
                     .requestQueryParams(request.getRequestQueryParams())
                     .requestBody(request.getRequestBody())
+                    .responseStatus(request.getResponseStatus())
+                    .responseHeaders(request.getResponseHeaders())
+                    .responseBody(request.getResponseBody())
                     .receivedAt(request.getReceivedAt())
                     .build();
         }
@@ -143,6 +146,9 @@ public class WebhookSimulationService {
                 .requestHeaders(request.getRequestHeaders())
                 .requestQueryParams(request.getRequestQueryParams())
                 .requestBody(request.getRequestBody())
+                .responseStatus(request.getResponseStatus())
+                .responseHeaders(request.getResponseHeaders())
+                .responseBody(request.getResponseBody())
                 .receivedAt(request.getReceivedAt())
                 .build();
     }

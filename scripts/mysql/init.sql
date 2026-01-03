@@ -79,6 +79,50 @@ CREATE TABLE IF NOT EXISTS `call_record` (
     FOREIGN KEY (`client_id`) REFERENCES `webhook_client`(`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Webhook 调用记录表';
 
+-- 创建 webhook_simulation 表
+CREATE TABLE IF NOT EXISTS `webhook_simulation` (
+    `id` VARCHAR(36) NOT NULL COMMENT '模拟配置ID',
+    `name` VARCHAR(100) NOT NULL UNIQUE COMMENT '模拟配置名称',
+    `path` VARCHAR(500) NOT NULL UNIQUE COMMENT '模拟路径',
+    `method` VARCHAR(10) NOT NULL COMMENT 'HTTP方法: GET/POST/PUT/PATCH/DELETE',
+    `response_status` INT NOT NULL DEFAULT 200 COMMENT '响应状态码',
+    `response_body` TEXT COMMENT '响应体内容',
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    INDEX `idx_name` (`name`),
+    INDEX `idx_path` (`path`),
+    INDEX `idx_method` (`method`),
+    INDEX `idx_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Webhook 模拟配置表';
+
+-- 创建 webhook_simulation_headers 表（用于存储响应头）
+CREATE TABLE IF NOT EXISTS `webhook_simulation_headers` (
+    `simulation_id` VARCHAR(36) NOT NULL COMMENT '模拟配置ID',
+    `header_name` VARCHAR(100) NOT NULL COMMENT '响应头名称',
+    `header_value` TEXT NOT NULL COMMENT '响应头值',
+    PRIMARY KEY (`simulation_id`, `header_name`),
+    INDEX `idx_simulation_id` (`simulation_id`),
+    CONSTRAINT `fk_simulation_headers_id` FOREIGN KEY (`simulation_id`) REFERENCES `webhook_simulation`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Webhook 模拟配置响应头表';
+
+-- 创建 webhook_simulation_request 表（用于存储接收到的请求）
+CREATE TABLE IF NOT EXISTS `webhook_simulation_request` (
+    `id` VARCHAR(36) NOT NULL COMMENT '请求记录ID',
+    `simulation_id` VARCHAR(36) NOT NULL COMMENT '模拟配置ID',
+    `request_method` VARCHAR(10) NOT NULL COMMENT '请求方法',
+    `request_url` VARCHAR(500) NOT NULL COMMENT '请求URL',
+    `request_query_params` TEXT COMMENT '查询参数(JSON格式)',
+    `request_headers` TEXT COMMENT '请求头(JSON格式)',
+    `request_body` TEXT COMMENT '请求体内容',
+    `received_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '接收时间',
+    PRIMARY KEY (`id`),
+    INDEX `idx_simulation_id` (`simulation_id`),
+    INDEX `idx_received_at` (`received_at`),
+    INDEX `idx_request_method` (`request_method`),
+    CONSTRAINT `fk_simulation_request_id` FOREIGN KEY (`simulation_id`) REFERENCES `webhook_simulation`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Webhook 模拟接收请求记录表';
+
 -- 创建 user 表（简单用户管理）
 CREATE TABLE IF NOT EXISTS `user` (
     `id` VARCHAR(36) NOT NULL COMMENT '用户ID',
