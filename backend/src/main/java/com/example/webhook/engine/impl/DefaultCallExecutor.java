@@ -9,6 +9,7 @@ import com.example.webhook.model.CallRecord;
 import com.example.webhook.model.WebhookClient;
 import com.example.webhook.repository.CallRecordRepository;
 import com.example.webhook.service.CallRecordService;
+import com.example.webhook.util.AuthenticationUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -90,6 +91,17 @@ public class DefaultCallExecutor implements CallExecutor {
             log.debug("Context map: {}", context);
             Map<String, String> requestHeaders = prepareRequestHeaders(webhookClient, callRequest, context);
             Map<String, String> requestParams = prepareRequestParams(webhookClient, callRequest, context);
+
+            // 应用认证配置
+            AuthenticationUtil.AuthenticationResult authResult = AuthenticationUtil.applyAuthentication(
+                    AuthenticationUtil.parseConfig(webhookClient.getAuthenticationConfig()),
+                    requestHeaders,
+                    requestParams,
+                    context
+            );
+            requestHeaders = authResult.getHeaders();
+            requestParams = authResult.getParams();
+
             String requestBody = prepareRequestBody(webhookClient, callRequest, context);
             String url = prepareUrl(webhookClient, callRequest, context);
 
@@ -367,6 +379,17 @@ public class DefaultCallExecutor implements CallExecutor {
         // 验证解析规则
         if (Boolean.TRUE.equals(webhookClient.getEnableParsing()) && webhookClient.getParsingRules() != null) {
             // TODO: 验证JSON Path表达式
+        }
+
+        // 验证认证配置
+        if (webhookClient.getAuthenticationConfig() != null && !webhookClient.getAuthenticationConfig().trim().isEmpty()) {
+            try {
+                AuthenticationUtil.parseConfig(webhookClient.getAuthenticationConfig());
+                // 验证认证配置的必要字段
+                // 这里可以添加对认证配置的更详细的验证
+            } catch (Exception e) {
+                errors.add("认证配置格式错误: " + e.getMessage());
+            }
         }
 
         if (errors.isEmpty()) {

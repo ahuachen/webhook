@@ -93,6 +93,9 @@ public class WebhookClient {
     private LocalDateTime createdAt;
 
     @LastModifiedDate
+    @Column(name = "authentication_config", columnDefinition = "TEXT")
+    private String authenticationConfig; // JSON格式的认证配置
+
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 

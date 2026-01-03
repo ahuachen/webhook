@@ -72,6 +72,8 @@ public class WebhookClientCreateRequest {
 
     private Integer callbackTimeout;
 
+    private String authenticationConfig;
+
     /**
      * 请求头项
      */

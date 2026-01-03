@@ -59,6 +59,7 @@ public class WebhookClientServiceImpl implements WebhookClientService {
                 .enableAsync(request.getEnableAsync())
                 .callbackUrl(request.getCallbackUrl())
                 .callbackTimeout(request.getCallbackTimeout())
+                .authenticationConfig(request.getAuthenticationConfig())
                 .createdBy("system") // TODO: 从安全上下文获取
                 .updatedBy("system") // TODO: 从安全上下文获取
                 .createdAt(LocalDateTime.now())
@@ -147,6 +148,9 @@ public class WebhookClientServiceImpl implements WebhookClientService {
         }
         if (request.getCallbackTimeout() != null) {
             entity.setCallbackTimeout(request.getCallbackTimeout());
+        }
+        if (request.getAuthenticationConfig() != null) {
+            entity.setAuthenticationConfig(request.getAuthenticationConfig());
         }
 
         entity.setUpdatedBy("system"); // TODO: 从安全上下文获取

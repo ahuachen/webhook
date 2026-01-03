@@ -59,6 +59,8 @@ public class WebhookClientResponse {
 
     private Integer callbackTimeout;
 
+    private String authenticationConfig;
+
     private String createdBy;
 
     private String updatedBy;
@@ -126,6 +128,7 @@ public class WebhookClientResponse {
                 .enableAsync(entity.getEnableAsync())
                 .callbackUrl(entity.getCallbackUrl())
                 .callbackTimeout(entity.getCallbackTimeout())
+                .authenticationConfig(entity.getAuthenticationConfig())
                 .createdBy(entity.getCreatedBy())
                 .updatedBy(entity.getUpdatedBy())
                 .createdAt(entity.getCreatedAt())
