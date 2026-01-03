@@ -39,10 +39,10 @@ Thumbs.db
 
 # Secrets and sensitive data
 **/application-prod.yml
-**/application-*.yml
-config/
-secrets/
-credentials.json
+#**/application-*.yml
+#config/
+#secrets/
+#credentials.json
 
 # Maven wrapper
 .mvn/wrapper/
