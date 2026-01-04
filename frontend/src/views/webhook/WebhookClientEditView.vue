@@ -123,84 +123,6 @@
               </div>
             </div>
 
-            <!-- 秘钥鉴权配置（当选择秘钥鉴权时显示） -->
-            <template v-if="form.authMethod === 'key'">
-              <div class="form-row">
-                <label class="form-label">签名算法</label>
-                <div class="form-field">
-                  <el-select
-                    v-model="form.authenticationConfig.algorithm"
-                    placeholder="请选择签名算法"
-                    class="custom-select"
-                  >
-                    <el-option label="MD5_32" value="md5_32" />
-                    <el-option label="SHA-1" value="sha-1" />
-                    <el-option label="SHA-256" value="sha-256" />
-                    <el-option label="HMAC-SHA256" value="hmac-sha256" />
-                    <el-option label="自定义JavaScript脚本" value="javascript" />
-                  </el-select>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <label class="form-label">签名位置</label>
-                <div class="form-field">
-                  <el-radio-group v-model="form.authenticationConfig.signaturePosition" class="radio-group">
-                    <el-radio label="header">请求头</el-radio>
-                    <el-radio label="query">查询参数</el-radio>
-                  </el-radio-group>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <label class="form-label">签名参数名</label>
-                <div class="form-field">
-                  <el-input
-                    v-model="form.authenticationConfig.signatureKey"
-                    placeholder="例如: signature"
-                    clearable
-                    class="custom-input"
-                  />
-                </div>
-              </div>
-
-              <!-- 签名密钥（当选择非javascript算法时显示） -->
-              <template v-if="form.authenticationConfig.algorithm !== 'javascript'">
-                <div class="form-row">
-                  <label class="form-label">签名密钥</label>
-                  <div class="form-field">
-                    <el-input
-                      v-model="form.authenticationConfig.secret"
-                      placeholder="请输入签名密钥"
-                      type="password"
-                      show-password
-                      clearable
-                      class="custom-input"
-                    />
-                  </div>
-                </div>
-              </template>
-
-              <!-- 自定义脚本编辑器（当选择javascript算法时显示） -->
-              <template v-if="form.authenticationConfig.algorithm === 'javascript'">
-                <div class="form-row">
-                  <label class="form-label">自定义签名脚本</label>
-                  <div class="form-field">
-                    <el-input
-                      v-model="form.authenticationConfig.customScript"
-                      type="textarea"
-                      :rows="6"
-                      placeholder="请输入JavaScript签名计算函数，例如：function sign(data) { return md5(data + 'your-secret'); }"
-                      class="custom-input"
-                    />
-                    <div class="form-hint">
-                      脚本需要实现签名计算逻辑，可以使用全局变量：data（要签名的数据）
-                    </div>
-                  </div>
-                </div>
-              </template>
-            </template>
-
             <!-- QPS上限 -->
             <div class="form-row">
               <label class="form-label">
@@ -1071,17 +993,7 @@ const form = reactive({
 
   // 成功/失败响应配置
   successResponseConfig: [] as ResponseConfigRule[],
-  failureResponseConfig: [] as ResponseConfigRule[],
-
-  // 鉴权配置
-  authenticationConfig: {
-    enabled: false,
-    algorithm: 'md5_32',
-    secret: '',
-    signaturePosition: 'header', // header 或 query
-    signatureKey: 'signature',
-    customScript: ''
-  }
+  failureResponseConfig: [] as ResponseConfigRule[]
 })
 
 // 导航
@@ -1227,13 +1139,6 @@ const submitForm = async () => {
       enableMessageProcessingScript: form.enableMessageProcessingScript,
       enableChannelResponseScript: form.enableChannelResponseScript,
 
-      // 鉴权配置
-      authenticationConfig: form.authMethod === 'key' ?
-        JSON.stringify({
-          ...form.authenticationConfig,
-          enabled: true  // 当选择秘钥鉴权时，自动启用
-        }) : null,
-
       // 响应配置字段
       successResponseConfig: form.successResponseConfig.length > 0 ? form.successResponseConfig : null,
       failureResponseConfig: form.failureResponseConfig.length > 0 ? form.failureResponseConfig : null
@@ -1299,22 +1204,6 @@ const fetchClientData = async () => {
         successResponseConfig: clientData.successResponseConfig || [],
         failureResponseConfig: clientData.failureResponseConfig || []
       })
-
-      // 映射鉴权配置
-      if (clientData.authenticationConfig) {
-        try {
-          const authConfig = JSON.parse(clientData.authenticationConfig)
-          if (authConfig.enabled) {
-            form.authMethod = 'key'
-            form.authenticationConfig = {
-              ...form.authenticationConfig,
-              ...authConfig
-            }
-          }
-        } catch (error) {
-          console.error('解析鉴权配置失败:', error)
-        }
-      }
 
       // TODO: 映射其他新字段（需要后端支持）
     } else {
@@ -1718,13 +1607,6 @@ onMounted(() => {
     font-size: 12px;
     color: var(--el-text-color-secondary);
   }
-}
-
-.form-hint {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  margin-top: 4px;
-  line-height: 1.4;
 }
 
 .empty-editor-section {
