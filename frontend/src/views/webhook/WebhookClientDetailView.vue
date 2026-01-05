@@ -122,6 +122,20 @@
                       最多 {{ client.maxRetryCount }} 次，间隔 {{ client.retryInterval }}ms
                     </span>
                   </div>
+                  <div class="config-item">
+                    <span class="item-label">鉴权配置</span>
+                    <span class="item-value">
+                      <el-tag :type="getAuthTagType(client.authenticationConfig)">
+                        {{ getAuthType(client.authenticationConfig) }}
+                      </el-tag>
+                    </span>
+                  </div>
+                  <div v-if="client.authenticationConfig" class="config-item">
+                    <span class="item-label">鉴权详情</span>
+                    <span class="item-value">
+                      <pre class="auth-config-display">{{ formatAuthConfig(client.authenticationConfig) }}</pre>
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -462,6 +476,7 @@ interface WebhookClient {
   enableAsync: boolean
   callbackUrl: string
   callbackTimeout: number
+  authenticationConfig: string | null
   createdAt: string
   updatedAt: string
 }
@@ -548,6 +563,59 @@ const formatDate = (dateString: string) => {
   if (!dateString) return '-'
   const date = new Date(dateString)
   return date.toLocaleString('zh-CN')
+}
+
+// 获取鉴权类型
+const getAuthType = (authConfig: string | null) => {
+  if (!authConfig) return '无'
+  try {
+    const config = JSON.parse(authConfig)
+    if (config.type === 'basic') return 'Basic Auth'
+    if (config.type === 'oauth2') return 'OAuth2'
+    if (config.type === 'signature' || config.algorithm) return '签名鉴权'
+    return '其他'
+  } catch {
+    return '配置错误'
+  }
+}
+
+// 获取鉴权标签类型
+const getAuthTagType = (authConfig: string | null) => {
+  if (!authConfig) return 'info'
+  try {
+    const config = JSON.parse(authConfig)
+    if (!config.enabled) return 'info'
+    if (config.type === 'basic') return 'warning'
+    if (config.type === 'oauth2') return 'success'
+    if (config.type === 'signature' || config.algorithm) return 'primary'
+    return 'info'
+  } catch {
+    return 'danger'
+  }
+}
+
+// 格式化鉴权配置
+const formatAuthConfig = (authConfig: string) => {
+  try {
+    const config = JSON.parse(authConfig)
+    // 创建一个副本并隐藏敏感信息
+    const formatted = { ...config }
+    if (formatted.secret) {
+      formatted.secret = '******'
+    }
+    if (formatted.password) {
+      formatted.password = '******'
+    }
+    if (formatted.clientSecret) {
+      formatted.clientSecret = '******'
+    }
+    if (formatted.accessToken) {
+      formatted.accessToken = '******'
+    }
+    return JSON.stringify(formatted, null, 2)
+  } catch {
+    return '配置格式错误'
+  }
 }
 
 const formatBody = (body: string) => {
@@ -831,19 +899,29 @@ const getApiCode = () => {
   }
 
   // 调用远程服务的 API
-  const { method, url, headers, body, contentType } = client.value
+  const { method, url, headers, body, contentType, authenticationConfig } = client.value
   const headersObj = parseHeaders(headers)
   const hasBody = body && body.trim()
 
+  // 解析鉴权配置
+  let authConfig = null
+  if (authenticationConfig) {
+    try {
+      authConfig = JSON.parse(authenticationConfig)
+    } catch (e) {
+      console.error('解析鉴权配置失败:', e)
+    }
+  }
+
   switch (selectedLanguage.value) {
     case 'curl':
-      return generateCurlCode(method, url, headersObj, contentType, hasBody ? body : null)
+      return generateCurlCode(method, url, headersObj, contentType, hasBody ? body : null, authConfig)
     case 'python':
-      return generatePythonCode(method, url, headersObj, contentType, hasBody ? body : null)
+      return generatePythonCode(method, url, headersObj, contentType, hasBody ? body : null, authConfig)
     case 'react':
-      return generateReactCode(method, url, headersObj, contentType, hasBody ? body : null)
+      return generateReactCode(method, url, headersObj, contentType, hasBody ? body : null, authConfig)
     case 'java':
-      return generateJavaCode(method, url, headersObj, contentType, hasBody ? body : null)
+      return generateJavaCode(method, url, headersObj, contentType, hasBody ? body : null, authConfig)
     case 'java-sdk':
       return generateRemoteJavaSDKCode(client.value)
     default:
@@ -864,8 +942,28 @@ const parseHeaders = (headers: string[]) => {
   return headersObj
 }
 
-const generateCurlCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null) => {
+const generateCurlCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null, authConfig: any) => {
   let code = `curl -X ${method} "${url}" \\\n`;
+
+  // 添加鉴权信息
+  if (authConfig && authConfig.enabled) {
+    if (authConfig.type === 'basic' && authConfig.username && authConfig.password) {
+      // Basic Auth
+      const credentials = Buffer.from(`${authConfig.username}:${authConfig.password}`).toString('base64');
+      code += `  -H "Authorization: Basic ${credentials}" \\\n`;
+    } else if (authConfig.type === 'oauth2' && authConfig.accessToken) {
+      // OAuth2
+      code += `  -H "Authorization: ${authConfig.tokenType || 'Bearer'} ${authConfig.accessToken}" \\\n`;
+    } else if (authConfig.algorithm) {
+      // 签名鉴权 - 在实际调用中签名会由后端自动计算并添加
+      code += `  # 签名鉴权已配置，签名将由后端自动计算 \\\n`;
+      if (authConfig.signaturePosition === 'header' && authConfig.signatureKey) {
+        code += `  # 签名将添加到请求头: ${authConfig.signatureKey} \\\n`;
+      } else if (authConfig.signaturePosition === 'query' && authConfig.signatureKey) {
+        code += `  # 签名将添加到查询参数: ${authConfig.signatureKey} \\\n`;
+      }
+    }
+  }
 
   // 添加 Content-Type
   if (contentType) {
@@ -874,7 +972,7 @@ const generateCurlCode = (method: string, url: string, headers: Record<string, s
 
   // 添加其他请求头
   Object.entries(headers).forEach(([key, value]) => {
-    if (key.toLowerCase() !== 'content-type') {
+    if (key.toLowerCase() !== 'content-type' && key.toLowerCase() !== 'authorization') {
       code += `  -H "${key}: ${value}" \\\n`;
     }
   });
@@ -886,17 +984,36 @@ const generateCurlCode = (method: string, url: string, headers: Record<string, s
 
   return code;
 }
-const generatePythonCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null) => {
-  let code = `import requests\n\n`;
+const generatePythonCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null, authConfig: any) => {
+  let code = `import requests\n`;
+  code += `import base64\n\n`;
   code += `url = "${url}"\n`;
   code += `headers = {\n`;
+
+  // 添加鉴权信息
+  if (authConfig && authConfig.enabled) {
+    if (authConfig.type === 'basic' && authConfig.username && authConfig.password) {
+      // Basic Auth
+      code += `    # Basic Auth 认证\n`;
+      code += `    credentials = f"${authConfig.username}:${authConfig.password}"\n`;
+      code += `    encoded_credentials = base64.b64encode(credentials.encode()).decode()\n`;
+      code += `    "Authorization": f"Basic {encoded_credentials}",\n`;
+    } else if (authConfig.type === 'oauth2' && authConfig.accessToken) {
+      // OAuth2
+      code += `    # OAuth2 认证\n`;
+      code += `    "Authorization": "${authConfig.tokenType || 'Bearer'} ${authConfig.accessToken}",\n`;
+    } else if (authConfig.algorithm) {
+      // 签名鉴权
+      code += `    # 签名鉴权已配置，签名将由后端自动计算\n`;
+    }
+  }
 
   if (contentType) {
     code += `    "Content-Type": "${contentType}",\n`;
   }
 
   Object.entries(headers).forEach(([key, value], index) => {
-    if (key.toLowerCase() !== 'content-type') {
+    if (key.toLowerCase() !== 'content-type' && key.toLowerCase() !== 'authorization') {
       code += `    "${key}": "${value}"${index < Object.keys(headers).length - 1 ? '' : ','}\n`;
     }
   });
@@ -915,19 +1032,35 @@ const generatePythonCode = (method: string, url: string, headers: Record<string,
   return code;
 }
 
-const generateReactCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null) => {
+const generateReactCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null, authConfig: any) => {
   let code = `import axios from 'axios'\n\n`;
   code += `const ${method.toLowerCase()}Webhook = async () => {\n`;
   code += `  try {\n`;
   code += `    const response = await axios.${method.toLowerCase()}('${url}', {\n`;
   code += `      headers: {\n`;
 
+  // 添加鉴权信息
+  if (authConfig && authConfig.enabled) {
+    if (authConfig.type === 'basic' && authConfig.username && authConfig.password) {
+      // Basic Auth
+      code += `        // Basic Auth 认证\n`;
+      code += `        'Authorization': 'Basic ' + btoa('${authConfig.username}:${authConfig.password}'),\n`;
+    } else if (authConfig.type === 'oauth2' && authConfig.accessToken) {
+      // OAuth2
+      code += `        // OAuth2 认证\n`;
+      code += `        'Authorization': '${authConfig.tokenType || 'Bearer'} ${authConfig.accessToken}',\n`;
+    } else if (authConfig.algorithm) {
+      // 签名鉴权
+      code += `        // 签名鉴权已配置，签名将由后端自动计算\n`;
+    }
+  }
+
   if (contentType) {
     code += `        'Content-Type': '${contentType}',\n`;
   }
 
   Object.entries(headers).forEach(([key, value], index) => {
-    if (key.toLowerCase() !== 'content-type') {
+    if (key.toLowerCase() !== 'content-type' && key.toLowerCase() !== 'authorization') {
       code += `        '${key}': '${value}',\n`;
     }
   });
@@ -951,7 +1084,7 @@ const generateReactCode = (method: string, url: string, headers: Record<string, 
   return code;
 }
 
-const generateJavaCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null) => {
+const generateJavaCode = (method: string, url: string, headers: Record<string, string>, contentType: string, body: string | null, authConfig: any) => {
   let code = `import java.io.IOException;\n`
   code += `import java.net.URI;\n`
   code += `import java.net.http.HttpClient;\n`
@@ -968,8 +1101,24 @@ const generateJavaCode = (method: string, url: string, headers: Record<string, s
 
   code += `                .header("Content-Type", "${contentType || 'application/json'}")\n`;
 
+  // 添加鉴权信息
+  if (authConfig && authConfig.enabled) {
+    if (authConfig.type === 'basic' && authConfig.username && authConfig.password) {
+      // Basic Auth
+      code += `                // Basic Auth 认证\n`;
+      code += `                .header("Authorization", "Basic " + java.util.Base64.getEncoder().encodeToString("${authConfig.username}:${authConfig.password}".getBytes()))\n`;
+    } else if (authConfig.type === 'oauth2' && authConfig.accessToken) {
+      // OAuth2
+      code += `                // OAuth2 认证\n`;
+      code += `                .header("Authorization", "${authConfig.tokenType || 'Bearer'} ${authConfig.accessToken}")\n`;
+    } else if (authConfig.algorithm) {
+      // 签名鉴权
+      code += `                // 签名鉴权已配置，签名将由后端自动计算\n`;
+    }
+  }
+
   Object.entries(headers).forEach(([key, value]) => {
-    if (key.toLowerCase() !== 'content-type') {
+    if (key.toLowerCase() !== 'content-type' && key.toLowerCase() !== 'authorization') {
       code += `                .header("${key}", "${value}")\n`;
     }
   });
@@ -1425,6 +1574,21 @@ onActivated(() => {
           word-break: break-all;
           font-family: 'Monaco', 'Consolas', monospace;
           font-size: 12px;
+        }
+
+        .auth-config-display {
+          background: var(--el-fill-color-lighter);
+          border: 1px solid var(--el-border-color-lighter);
+          border-radius: 4px;
+          padding: 8px 12px;
+          margin: 0;
+          font-family: 'Monaco', 'Consolas', monospace;
+          font-size: 12px;
+          line-height: 1.5;
+          color: var(--el-text-color-regular);
+          overflow-x: auto;
+          white-space: pre-wrap;
+          word-break: break-all;
         }
       }
     }

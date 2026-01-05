@@ -1,3 +1,4 @@
+
 #!/bin/bash
 
 # Webhook开发服务停止脚本
@@ -141,38 +142,42 @@ all_webhook_pids=$(pgrep -f "webhook" 2>/dev/null || true)
 if [ -n "$all_webhook_pids" ]; then
     # 筛选出占用端口的进程
     webhook_pids_with_ports=""
-    
+
     for pid in $all_webhook_pids; do
         if ps -p $pid > /dev/null 2>&1; then
             # 检查端口占用
             ports=$(lsof -p $pid -a -i -P 2>/dev/null | grep LISTEN | awk '{print $9}' | cut -d: -f2 | sort -u | tr '\n' ',' | sed 's/,$//')
-            
+
             # 只处理占用端口的进程
             if [ -n "$ports" ]; then
                 webhook_pids_with_ports="$webhook_pids_with_ports $pid"
             fi
         fi
     done
-    
+
     if [ -n "$webhook_pids_with_ports" ]; then
         echo ""
-        echo "   发现以下 webhook 相关进程（占用端口）："
+        echo "   发现以下 webhook 相关进程（占用端口），正在停止..."
         echo ""
-        
-        # 显示进程信息
+
+        # 显示进程信息并停止
         for pid in $webhook_pids_with_ports; do
             if ps -p $pid > /dev/null 2>&1; then
                 # 获取进程信息
                 cmd=$(ps -p $pid -o command= 2>/dev/null)
                 cwd=$(lsof -p $pid -a -d cwd 2>/dev/null | awk '{print $9}' | head -1)
-                
+
                 # 检查端口占用
                 ports=$(lsof -p $pid -a -i -P 2>/dev/null | grep LISTEN | awk '{print $9}' | cut -d: -f2 | sort -u | tr '\n' ',' | sed 's/,$//')
-                
+
                 echo "   PID: $pid"
                 echo "   命令: $cmd"
                 echo "   工作目录: $cwd"
                 echo "   占用端口: $ports"
+
+                # 停止进程
+                kill -9 $pid 2>/dev/null || true
+                echo "   ✅ 进程已停止"
                 echo ""
             fi
         done

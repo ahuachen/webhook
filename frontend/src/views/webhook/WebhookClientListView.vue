@@ -136,8 +136,8 @@
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">鉴权ID</span>
-              <span class="info-value">无</span>
+              <span class="info-label">鉴权方式</span>
+              <span class="info-value">{{ getAuthType(client.authenticationConfig) }}</span>
             </div>
             <div class="info-row">
               <span class="info-label">接入方式</span>
@@ -271,6 +271,20 @@ const truncateText = (text: string, maxLength: number) => {
   if (!text) return '-'
   if (text.length <= maxLength) return text
   return text.substring(0, maxLength) + '...'
+}
+
+// 获取鉴权类型
+const getAuthType = (authConfig: string | null) => {
+  if (!authConfig) return '无'
+  try {
+    const config = JSON.parse(authConfig)
+    if (config.type === 'basic') return 'Basic Auth'
+    if (config.type === 'oauth2') return 'OAuth2'
+    if (config.type === 'signature' || config.algorithm) return '签名鉴权'
+    return '其他'
+  } catch {
+    return '配置错误'
+  }
 }
 
 // 卡片点击处理

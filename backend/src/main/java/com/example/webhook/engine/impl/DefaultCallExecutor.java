@@ -10,6 +10,10 @@ import com.example.webhook.model.WebhookClient;
 import com.example.webhook.repository.CallRecordRepository;
 import com.example.webhook.service.CallRecordService;
 import com.example.webhook.util.AuthenticationUtil;
+import com.example.webhook.util.AuthenticationHandler;
+import com.example.webhook.config.AuthenticationConfigWrapper;
+import com.example.webhook.config.SignatureAuthConfig;
+import com.example.webhook.config.AuthenticationConfig;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -91,19 +95,33 @@ public class DefaultCallExecutor implements CallExecutor {
             log.debug("Context map: {}", context);
             Map<String, String> requestHeaders = prepareRequestHeaders(webhookClient, callRequest, context);
             Map<String, String> requestParams = prepareRequestParams(webhookClient, callRequest, context);
-
-            // 应用认证配置
-            AuthenticationUtil.AuthenticationResult authResult = AuthenticationUtil.applyAuthentication(
-                    AuthenticationUtil.parseConfig(webhookClient.getAuthenticationConfig()),
-                    requestHeaders,
-                    requestParams,
-                    context
-            );
-            requestHeaders = authResult.getHeaders();
-            requestParams = authResult.getParams();
-
             String requestBody = prepareRequestBody(webhookClient, callRequest, context);
             String url = prepareUrl(webhookClient, callRequest, context);
+
+            // 应用认证配置（在body准备之后）
+            try {
+                AuthenticationConfigWrapper authConfig = AuthenticationHandler.parseConfig(
+                    webhookClient.getAuthenticationConfig()
+                );
+                requestHeaders = AuthenticationHandler.applyAuthentication(authConfig, requestHeaders);
+
+                // 如果是签名认证，使用支持body签名的方法
+                if (authConfig instanceof SignatureAuthConfig) {
+                    SignatureAuthConfig sigConfig = (SignatureAuthConfig) authConfig;
+                    AuthenticationUtil.AuthenticationResult authResult = AuthenticationUtil.applyAuthentication(
+                            convertToLegacyConfig(sigConfig),
+                            requestHeaders,
+                            requestParams,
+                            requestBody,
+                            context
+                    );
+                    requestHeaders = authResult.getHeaders();
+                    requestParams = authResult.getParams();
+                }
+            } catch (Exception e) {
+                log.error("Failed to apply authentication", e);
+                // 继续执行，但不使用认证
+            }
 
             // 保存请求参数到调用记录
             String requestHeadersJson = mapToJson(requestHeaders);
@@ -384,11 +402,17 @@ public class DefaultCallExecutor implements CallExecutor {
         // 验证认证配置
         if (webhookClient.getAuthenticationConfig() != null && !webhookClient.getAuthenticationConfig().trim().isEmpty()) {
             try {
-                AuthenticationUtil.parseConfig(webhookClient.getAuthenticationConfig());
+                // 尝试使用新的认证处理器解析
+                AuthenticationHandler.parseConfig(webhookClient.getAuthenticationConfig());
                 // 验证认证配置的必要字段
                 // 这里可以添加对认证配置的更详细的验证
             } catch (Exception e) {
-                errors.add("认证配置格式错误: " + e.getMessage());
+                // 如果新处理器解析失败，尝试使用旧的方式
+                try {
+                    AuthenticationUtil.parseConfig(webhookClient.getAuthenticationConfig());
+                } catch (Exception e2) {
+                    errors.add("认证配置格式错误: " + e.getMessage());
+                }
             }
         }
 
@@ -899,5 +923,24 @@ public class DefaultCallExecutor implements CallExecutor {
         public void setErrorMessage(String errorMessage) {
             this.errorMessage = errorMessage;
         }
+    }
+
+    /**
+     * 将新的签名配置转换为旧的AuthenticationConfig格式
+     */
+    private static AuthenticationConfig convertToLegacyConfig(SignatureAuthConfig config) {
+        AuthenticationConfig legacyConfig = new AuthenticationConfig();
+        legacyConfig.setEnabled(config.getEnabled());
+        legacyConfig.setAlgorithm(config.getAlgorithm());
+        legacyConfig.setSecret(config.getSecret());
+        legacyConfig.setSignaturePosition(config.getSignaturePosition());
+        legacyConfig.setSignatureKey(config.getSignatureKey());
+        legacyConfig.setCustomScript(config.getCustomScript());
+        legacyConfig.setDataSource(config.getDataSource());
+        legacyConfig.setIncludeTimestamp(config.getIncludeTimestamp());
+        legacyConfig.setIncludeNonce(config.getIncludeNonce());
+        legacyConfig.setHeaderWhitelist(config.getHeaderWhitelist());
+        legacyConfig.setParamWhitelist(config.getParamWhitelist());
+        return legacyConfig;
     }
 }

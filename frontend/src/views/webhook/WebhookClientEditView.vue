@@ -201,6 +201,103 @@
               </template>
             </template>
 
+            <!-- Basic Auth鉴权配置（当选择Basic-auth鉴权时显示） -->
+            <template v-if="form.authMethod === 'basic'">
+              <div class="form-row">
+                <label class="form-label">用户名</label>
+                <div class="form-field">
+                  <el-input
+                    v-model="form.basicAuth.username"
+                    placeholder="请输入Basic Auth用户名"
+                    clearable
+                    class="custom-input"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">密码</label>
+                <div class="form-field">
+                  <el-input
+                    v-model="form.basicAuth.password"
+                    type="password"
+                    placeholder="请输入Basic Auth密码"
+                    show-password
+                    clearable
+                    class="custom-input"
+                  />
+                </div>
+              </div>
+            </template>
+
+            <!-- OAuth2.0鉴权配置（当选择Oauth2.0鉴权时显示） -->
+            <template v-if="form.authMethod === 'oauth'">
+              <div class="form-row">
+                <label class="form-label">授权类型</label>
+                <div class="form-field">
+                  <el-select
+                    v-model="form.oauth2.grantType"
+                    placeholder="请选择OAuth2授权类型"
+                    class="custom-select"
+                  >
+                    <el-option label="Client Credentials" value="client_credentials" />
+                    <el-option label="Authorization Code" value="authorization_code" />
+                    <el-option label="Resource Owner Password" value="password" />
+                  </el-select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">Client ID</label>
+                <div class="form-field">
+                  <el-input
+                    v-model="form.oauth2.clientId"
+                    placeholder="请输入OAuth2 Client ID"
+                    clearable
+                    class="custom-input"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">Client Secret</label>
+                <div class="form-field">
+                  <el-input
+                    v-model="form.oauth2.clientSecret"
+                    type="password"
+                    placeholder="请输入OAuth2 Client Secret"
+                    show-password
+                    clearable
+                    class="custom-input"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">Token URL</label>
+                <div class="form-field">
+                  <el-input
+                    v-model="form.oauth2.tokenUrl"
+                    placeholder="请输入OAuth2 Token端点URL"
+                    clearable
+                    class="custom-input"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">Scope</label>
+                <div class="form-field">
+                  <el-input
+                    v-model="form.oauth2.scope"
+                    placeholder="请输入OAuth2 Scope（可选）"
+                    clearable
+                    class="custom-input"
+                  />
+                </div>
+              </div>
+            </template>
+
             <!-- QPS上限 -->
             <div class="form-row">
               <label class="form-label">
@@ -1081,6 +1178,21 @@ const form = reactive({
     signaturePosition: 'header', // header 或 query
     signatureKey: 'signature',
     customScript: ''
+  },
+
+  // Basic Auth配置
+  basicAuth: {
+    username: '',
+    password: ''
+  },
+
+  // OAuth2配置
+  oauth2: {
+    grantType: 'client_credentials',
+    clientId: '',
+    clientSecret: '',
+    tokenUrl: '',
+    scope: ''
   }
 })
 
@@ -1228,11 +1340,34 @@ const submitForm = async () => {
       enableChannelResponseScript: form.enableChannelResponseScript,
 
       // 鉴权配置
-      authenticationConfig: form.authMethod === 'key' ?
-        JSON.stringify({
-          ...form.authenticationConfig,
-          enabled: true  // 当选择秘钥鉴权时，自动启用
-        }) : null,
+      authenticationConfig: (() => {
+        switch (form.authMethod) {
+          case 'key':
+            return JSON.stringify({
+              ...form.authenticationConfig,
+              enabled: true  // 当选择秘钥鉴权时，自动启用
+            });
+          case 'basic':
+            return JSON.stringify({
+              enabled: true,
+              type: 'basic',
+              username: form.basicAuth.username,
+              password: form.basicAuth.password
+            });
+          case 'oauth':
+            return JSON.stringify({
+              enabled: true,
+              type: 'oauth2',
+              grantType: form.oauth2.grantType,
+              clientId: form.oauth2.clientId,
+              clientSecret: form.oauth2.clientSecret,
+              tokenUrl: form.oauth2.tokenUrl,
+              scope: form.oauth2.scope
+            });
+          default:
+            return null;
+        }
+      })(),
 
       // 响应配置字段
       successResponseConfig: form.successResponseConfig.length > 0 ? form.successResponseConfig : null,
@@ -1305,10 +1440,28 @@ const fetchClientData = async () => {
         try {
           const authConfig = JSON.parse(clientData.authenticationConfig)
           if (authConfig.enabled) {
-            form.authMethod = 'key'
-            form.authenticationConfig = {
-              ...form.authenticationConfig,
-              ...authConfig
+            if (authConfig.type === 'basic') {
+              form.authMethod = 'basic'
+              form.basicAuth = {
+                username: authConfig.username || '',
+                password: authConfig.password || ''
+              }
+            } else if (authConfig.type === 'oauth2') {
+              form.authMethod = 'oauth'
+              form.oauth2 = {
+                grantType: authConfig.grantType || 'client_credentials',
+                clientId: authConfig.clientId || '',
+                clientSecret: authConfig.clientSecret || '',
+                tokenUrl: authConfig.tokenUrl || '',
+                scope: authConfig.scope || ''
+              }
+            } else {
+              // 默认为秘钥鉴权
+              form.authMethod = 'key'
+              form.authenticationConfig = {
+                ...form.authenticationConfig,
+                ...authConfig
+              }
             }
           }
         } catch (error) {

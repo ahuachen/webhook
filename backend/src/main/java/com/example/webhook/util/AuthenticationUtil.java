@@ -83,6 +83,54 @@ public class AuthenticationUtil {
     }
 
     /**
+     * 应用认证到请求头或查询参数（支持body签名）
+     * @param config 认证配置
+     * @param originalHeaders 原始请求头
+     * @param originalParams 原始请求参数
+     * @param requestBody 请求体内容
+     * @param context 上下文数据（用于签名计算）
+     * @return 包含认证信息的请求头和参数
+     */
+    public static AuthenticationResult applyAuthentication(
+        AuthenticationConfig config,
+        Map<String, String> originalHeaders,
+        Map<String, String> originalParams,
+        String requestBody,
+        Map<String, Object> context
+    ) {
+        if (config == null || !Boolean.TRUE.equals(config.getEnabled())) {
+            return new AuthenticationResult(originalHeaders, originalParams);
+        }
+
+        // 将body添加到context中，用于签名计算
+        Map<String, Object> signContext = new HashMap<>(context);
+        if (requestBody != null) {
+            signContext.put("body", requestBody);
+        }
+
+        // 计算签名
+        String signature = calculateSignature(config, signContext);
+
+        // 根据配置决定签名位置
+        if ("header".equalsIgnoreCase(config.getSignaturePosition())) {
+            // 将签名添加到请求头
+            Map<String, String> newHeaders = new HashMap<>(originalHeaders);
+            newHeaders.put(config.getSignatureKey(), signature);
+            return new AuthenticationResult(newHeaders, originalParams);
+        } else if ("query".equalsIgnoreCase(config.getSignaturePosition())) {
+            // 将签名添加到查询参数
+            Map<String, String> newParams = new HashMap<>(originalParams);
+            newParams.put(config.getSignatureKey(), signature);
+            return new AuthenticationResult(originalHeaders, newParams);
+        } else {
+            // 默认添加到请求头
+            Map<String, String> newHeaders = new HashMap<>(originalHeaders);
+            newHeaders.put(config.getSignatureKey(), signature);
+            return new AuthenticationResult(newHeaders, originalParams);
+        }
+    }
+
+    /**
      * 根据配置计算签名
      * @param config 认证配置
      * @param context 上下文数据
@@ -114,11 +162,21 @@ public class AuthenticationUtil {
         AuthenticationConfig config,
         Map<String, Object> context
     ) {
+        // 首先检查是否有body内容
+        String body = (String) context.get("body");
+        if (body != null && !body.trim().isEmpty()) {
+            // 如果有body内容，优先使用body进行签名
+            log.info("使用body内容进行签名: {}", body);
+            return body;
+        }
+
         // 默认使用时间戳作为基础数据
         String dataSource = config.getDataSource();
         if (dataSource == null || dataSource.trim().isEmpty()) {
             // 如果没有指定数据源，则使用时间戳
-            return String.valueOf(System.currentTimeMillis());
+            String timestamp = String.valueOf(System.currentTimeMillis());
+            log.debug("使用默认时间戳进行签名: {}", timestamp);
+            return timestamp;
         }
 
         // 如果数据源包含变量占位符，替换为实际值
@@ -141,6 +199,7 @@ public class AuthenticationUtil {
             java.util.UUID.randomUUID().toString().replace("-", "")
         );
 
+        log.info("构建签名数据 - dataSource: {}, result: {}", dataSource, result);
         return result;
     }
 

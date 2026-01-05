@@ -35,6 +35,7 @@ export interface WebhookClientResponse {
   enableAsync: boolean
   callbackUrl: string | null
   callbackTimeout: number | null
+  authenticationConfig: string | null
   createdBy: string
   updatedBy: string
   createdAt: string
@@ -204,6 +205,7 @@ class WebhookClientService {
       enableAsync: response.enableAsync,
       callbackUrl: response.callbackUrl || '',
       callbackTimeout: response.callbackTimeout || 0,
+      authenticationConfig: response.authenticationConfig || null,
       createdBy: response.createdBy,
       updatedBy: response.updatedBy,
       createdAt: response.createdAt,

@@ -45,6 +45,7 @@ export interface WebhookClient {
   enableAsync: boolean
   callbackUrl: string | null
   callbackTimeout: number | null
+  authenticationConfig: string | null
   createdBy: string
   updatedBy: string
   createdAt: string
