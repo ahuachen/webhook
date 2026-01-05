@@ -5,7 +5,7 @@
          http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.example</groupId>
+    <groupId>com.ynet</groupId>
     <artifactId>webhook-backend</artifactId>
     <version>1.0.0</version>
     <name>Webhook Backend</name>
