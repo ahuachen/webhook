@@ -96,15 +96,15 @@ const routes: RouteRecordRaw[] = [
       requiresAuth: true
     }
   },
-  {
-    path: '/login',
-    name: 'Login',
-    component: () => import('@views/auth/LoginView.vue'),
-    meta: {
-      title: '登录',
-      requiresAuth: false
-    }
-  },
+//   {
+//     path: '/login',
+//     name: 'Login',
+//     component: () => import('@views/auth/LoginView.vue'),
+//     meta: {
+//       title: '登录',
+//       requiresAuth: false
+//     }
+//   },
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
