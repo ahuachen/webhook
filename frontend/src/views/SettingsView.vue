@@ -171,7 +171,7 @@
                     >
                       <template #suffix>
                         <el-button
-                          :icon="showApiKey ? EyeOff : Eye"
+                          :icon="showApiKey ? Hide : View"
                           @click="showApiKey = !showApiKey"
                           text
                           size="small"
@@ -304,8 +304,8 @@ import {
   Connection,
   Platform,
   Key,
-  Eye,
-  EyeOff
+  View,
+  Hide
 } from '@element-plus/icons-vue'
 
 const appStore = useAppStore()
