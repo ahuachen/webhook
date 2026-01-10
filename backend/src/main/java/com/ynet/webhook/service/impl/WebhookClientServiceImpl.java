@@ -15,6 +15,8 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -197,9 +199,21 @@ public class WebhookClientServiceImpl implements WebhookClientService {
     public List<WebhookClientResponse> getAllWebhookClients() {
         log.debug("Getting all webhook clients");
 
-        return webhookClientRepository.findAll().stream()
+        List<WebhookClientResponse> responses = webhookClientRepository.findAll().stream()
                 .map(WebhookClientResponse::fromEntity)
                 .collect(Collectors.toList());
+
+        // 遍历列表，从每个 response 的 body 中提取变量占位符
+        for (WebhookClientResponse response : responses) {
+            if (response.getBody() != null) {
+                Map<String, String> variables = extractVariablesFromJson(response.getBody());
+                response.setVariables(variables);
+            } else {
+                response.setVariables(Collections.emptyMap());
+            }
+        }
+
+        return responses;
     }
 
     @Override
@@ -507,5 +521,34 @@ public class WebhookClientServiceImpl implements WebhookClientService {
         }
         sb.append("]");
         return sb.toString();
+    }
+
+    /**
+     * 从 JSON 字符串中提取变量占位符
+     * 提取格式为 ${variableName} 的占位符
+     * 
+     * @param jsonBody JSON 字符串
+     * @return 变量映射，key：变量名称，value：变量类型（目前默认为 String）
+     */
+    private Map<String, String> extractVariablesFromJson(String jsonBody) {
+        Map<String, String> variables = new HashMap<>();
+        
+        if (jsonBody == null || jsonBody.isEmpty()) {
+            return variables;
+        }
+
+        // 使用正则表达式匹配 ${variableName} 格式的占位符
+        // 匹配模式：${...}，其中 ... 是变量名（可以包含字母、数字、下划线）
+        Pattern pattern = Pattern.compile("\\$\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}");
+        Matcher matcher = pattern.matcher(jsonBody);
+
+        // 提取所有匹配的变量名
+        while (matcher.find()) {
+            String variableName = matcher.group(1);
+            // 目前所有变量类型默认为 String
+            variables.put(variableName, "String");
+        }
+
+        return variables;
     }
 }

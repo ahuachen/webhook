@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Webhook 客户端响应 DTO
@@ -68,6 +67,12 @@ public class WebhookClientResponse {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    /**
+     * 变量映射，key：变量名称，value：变量类型
+     * 从 body JSON 字符串中提取的变量占位符，例如 ${pageSize}
+     */
+    private Map<String, String> variables;
 
     /**
      * 从实体对象转换
@@ -133,6 +138,7 @@ public class WebhookClientResponse {
                 .updatedBy(entity.getUpdatedBy())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
+                .variables(Collections.emptyMap()) // 默认空map，后续在业务逻辑中填充
                 .build();
     }
 

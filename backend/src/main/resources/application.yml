@@ -130,5 +130,5 @@ springdoc:
     path: /swagger-ui.html
     operations-sorter: method
     tags-sorter: alpha
-  packages-to-scan: com.example.webhook.controller
+  packages-to-scan: com.ynet.webhook.controller
   paths-to-match: /api/**
